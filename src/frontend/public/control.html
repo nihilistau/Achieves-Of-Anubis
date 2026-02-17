@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scarab of Ra - Command Control</title>
+    <style>
+        :root { --bg: #0d0d0d; --panel-bg: #141414; --border: #333; --text: #0f0; --accent: #ff0; --highlight: #00ffcc; }
+        body { font-family: "Segoe UI", "Consolas", monospace; background: #000; color: var(--text); display: flex; height: 100vh; margin: 0; overflow: hidden; }
+        
+        /* Layout */
+        #sidebar { width: 220px; border-right: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; padding: 10px; }
+        #main-area { flex: 1; display: flex; flex-direction: column; padding: 20px; background: #111; overflow-y: auto; }
+
+        /* Nav */
+        .nav-item { padding: 10px; cursor: pointer; border-radius: 4px; margin-bottom: 5px; color: #888; transition: all 0.2s; }
+        .nav-item:hover { background: #222; color: #fff; }
+        .nav-item.active { background: #333; color: var(--highlight); border-left: 3px solid var(--highlight); }
+
+        /* Content Sections */
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Forms */
+        h2 { border-bottom: 1px solid #333; padding-bottom: 10px; color: var(--highlight); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; color: #aaa; margin-bottom: 5px; font-size: 0.9em; }
+        input, textarea, select { background: #0a0a0a; color: #fff; border: 1px solid #444; padding: 8px; width: 100%; box-sizing: border-box; font-family: monospace; border-radius: 4px; }
+        input:focus, textarea:focus { border-color: var(--highlight); outline: none; }
+        button { background: #222; color: #ccc; border: 1px solid #444; padding: 8px 16px; cursor: pointer; border-radius: 4px; transition: all 0.2s; }
+        button:hover { background: #333; border-color: var(--highlight); color: #fff; }
+        button.primary { background: #004433; border-color: #008866; color: #fff; }
+
+        /* Tables/Lists */
+        .data-list { border: 1px solid #333; border-radius: 4px; background: #0a0a0a; max-height: 400px; overflow-y: auto; }
+        .data-item { padding: 10px; border-bottom: 1px solid #222; cursor: pointer; display: flex; justify-content: space-between; }
+        .data-item:hover { background: #1a1a1a; }
+        .data-item:last-child { border-bottom: none; }
+        .tag { background: #333; color: #aaa; padding: 2px 6px; border-radius: 3px; font-size: 0.8em; margin-left: 5px; }
+    </style>
+</head>
+<body>
+
+<div id="sidebar">
+    <h3 style="color: var(--accent); padding-left: 10px;">COMMAND</h3>
+    <div class="nav-item active" onclick="showSection('lore')">Lore Database</div>
+    <div class="nav-item" onclick="showSection('writers')">Writer Personas</div>
+    <div class="nav-item" onclick="showSection('rules')">Game Rules</div>
+    <div class="nav-item" onclick="window.location.href='/'">Return to Game</div>
+</div>
+
+<div id="main-area">
+    
+    <!-- LORE SECTION -->
+    <div id="lore" class="section active">
+        <h2>Lore Knowledge Base</h2>
+        <div style="display: flex; gap: 20px;">
+            <div style="flex: 1;">
+                <input type="text" id="lore-search" placeholder="Search lore..." onkeyup="loadLore()">
+                <div class="data-list" id="lore-list" style="margin-top: 10px;"></div>
+            </div>
+            <div style="flex: 1;">
+                <h3>Add / Edit Entry</h3>
+                <div class="form-group"><label>Title</label><input type="text" id="lore-title"></div>
+                <div class="form-group"><label>Tags (comma separated)</label><input type="text" id="lore-tags"></div>
+                <div class="form-group"><label>Content</label><textarea id="lore-content" style="height: 200px;"></textarea></div>
+                <button class="primary" onclick="addLore()">Save Entry</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WRITERS SECTION -->
+    <div id="writers" class="section">
+        <h2>Writer Personas</h2>
+        <div style="display: flex; gap: 20px;">
+            <div style="flex: 1;">
+                <div class="data-list" id="writer-list"></div>
+            </div>
+            <div style="flex: 1;">
+                <h3>Create Persona</h3>
+                <div class="form-group"><label>Name</label><input type="text" id="writer-name"></div>
+                <div class="form-group"><label>Style</label><input type="text" id="writer-style"></div>
+                <div class="form-group"><label>Description</label><textarea id="writer-desc"></textarea></div>
+                <button class="primary" onclick="addWriter()">Create Writer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RULES SECTION -->
+    <div id="rules" class="section">
+        <h2>Game Rules & Logic</h2>
+        <p style="color: #666;">Rule editing capabilities coming soon.</p>
+    </div>
+
+</div>
+
+<script>
+    const API_BASE = window.location.origin + "/api";
+
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        // Find nav item by text content (lazy way)
+        // In real app, bind ID to nav item
+    }
+
+    // --- LORE ---
+    async function loadLore() {
+        const q = document.getElementById('lore-search').value;
+        const res = await fetch(API_BASE + "/lore?query=" + q);
+        const data = await res.json();
+        const list = document.getElementById('lore-list');
+        list.innerHTML = "";
+        data.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'data-item';
+            div.innerHTML = `<div><b>${item.title}</b> <span style="font-size:0.8em; color:#666;">by ${item.author_id}</span></div>`;
+            div.onclick = () => {
+                document.getElementById('lore-title').value = item.title;
+                document.getElementById('lore-content').value = item.content;
+                document.getElementById('lore-tags').value = item.tags.join(", ");
+            };
+            list.appendChild(div);
+        });
+    }
+
+    async function addLore() {
+        const title = document.getElementById('lore-title').value;
+        const content = document.getElementById('lore-content').value;
+        const tags = document.getElementById('lore-tags').value.split(',').map(s => s.trim());
+        
+        await fetch(API_BASE + "/lore", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, content, tags })
+        });
+        loadLore();
+        alert("Lore Added");
+    }
+
+    // --- WRITERS ---
+    async function loadWriters() {
+        const res = await fetch(API_BASE + "/writers");
+        const data = await res.json();
+        const list = document.getElementById('writer-list');
+        list.innerHTML = "";
+        data.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'data-item';
+            div.innerHTML = `
+                <div>
+                    <b>${item.name}</b><br>
+                    <span style="font-size:0.8em; color:#888;">${item.style}</span>
+                </div>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    async function addWriter() {
+        const name = document.getElementById('writer-name').value;
+        const style = document.getElementById('writer-style').value;
+        const description = document.getElementById('writer-desc').value;
+        
+        await fetch(API_BASE + "/writers", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, style, description })
+        });
+        loadWriters();
+        alert("Writer Created");
+    }
+
+    // Init
+    loadLore();
+    loadWriters();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+agentscope
+fastapi
+uvicorn
+websockets
+requests
+pydantic
+python-dotenv
+openai
+numpy
+pandas
+pytest
+flake8

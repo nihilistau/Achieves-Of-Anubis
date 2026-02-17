@@ -1,0 +1,278 @@
+{
+  "turn": 18,
+  "pos": [
+    9,
+    7
+  ],
+  "walls": [
+    [
+      1,
+      2
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      9,
+      9
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      9,
+      6
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      1,
+      3
+    ]
+  ],
+  "party": [
+    {
+      "name": "Ra-Khet",
+      "class": "Fighter",
+      "identity": {
+        "age": 25,
+        "sex": "Unknown",
+        "alignment": "Neutral",
+        "appearance": "A mysterious figure.",
+        "backstory": "No history recorded.",
+        "lineage": "Unknown",
+        "personality": [],
+        "likes": [],
+        "dislikes": []
+      },
+      "portrait": "fighter.png",
+      "stats": {
+        "hp": 120,
+        "max_hp": 120,
+        "mana": 50,
+        "max_mana": 50,
+        "food": 100,
+        "drink": 100,
+        "luck": 10,
+        "strength": 15,
+        "melee": 14,
+        "range": 10,
+        "magic": 10
+      },
+      "status": [],
+      "inventory": [],
+      "equipment": {
+        "main_hand": null,
+        "armor": null
+      }
+    },
+    {
+      "name": "Seraphina",
+      "class": "Mage",
+      "identity": {
+        "age": 25,
+        "sex": "Unknown",
+        "alignment": "Neutral",
+        "appearance": "A mysterious figure.",
+        "backstory": "No history recorded.",
+        "lineage": "Unknown",
+        "personality": [],
+        "likes": [],
+        "dislikes": []
+      },
+      "portrait": "mage.png",
+      "stats": {
+        "hp": 100,
+        "max_hp": 100,
+        "mana": 100,
+        "max_mana": 100,
+        "food": 100,
+        "drink": 100,
+        "luck": 10,
+        "strength": 4,
+        "melee": 10,
+        "range": 8,
+        "magic": 10
+      },
+      "status": [],
+      "inventory": [],
+      "equipment": {
+        "main_hand": null,
+        "armor": null
+      }
+    },
+    {
+      "name": "Darian",
+      "class": "Rogue",
+      "identity": {
+        "age": 25,
+        "sex": "Unknown",
+        "alignment": "Neutral",
+        "appearance": "A mysterious figure.",
+        "backstory": "No history recorded.",
+        "lineage": "Unknown",
+        "personality": [],
+        "likes": [],
+        "dislikes": []
+      },
+      "portrait": "rogue.png",
+      "stats": {
+        "hp": 100,
+        "max_hp": 100,
+        "mana": 50,
+        "max_mana": 50,
+        "food": 100,
+        "drink": 100,
+        "luck": 10,
+        "strength": 8,
+        "melee": 12,
+        "range": 12,
+        "magic": 10
+      },
+      "status": [],
+      "inventory": [],
+      "equipment": {
+        "main_hand": null,
+        "armor": null
+      }
+    },
+    {
+      "name": "Thorne",
+      "class": "Fighter",
+      "identity": {
+        "age": 25,
+        "sex": "Unknown",
+        "alignment": "Neutral",
+        "appearance": "A mysterious figure.",
+        "backstory": "No history recorded.",
+        "lineage": "Unknown",
+        "personality": [],
+        "likes": [],
+        "dislikes": []
+      },
+      "portrait": "fighter.png",
+      "stats": {
+        "hp": 110,
+        "max_hp": 110,
+        "mana": 50,
+        "max_mana": 50,
+        "food": 100,
+        "drink": 100,
+        "luck": 10,
+        "strength": 14,
+        "melee": 10,
+        "range": 10,
+        "magic": 10
+      },
+      "status": [],
+      "inventory": [],
+      "equipment": {
+        "main_hand": null,
+        "armor": null
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "name": "Rusty Sword",
+      "type": "Weapon",
+      "description": "Old but sharp",
+      "icon": "\u2694\ufe0f",
+      "stats": {
+        "melee": 2
+      },
+      "id": "a93e2f7d-5e8b-4ecb-9f4b-ded1d0d1d594"
+    },
+    {
+      "name": "Wooden Staff",
+      "type": "Weapon",
+      "description": "Focuses mana",
+      "icon": "\ud83e\ude84",
+      "stats": {
+        "magic": 2
+      },
+      "id": "ebf662b7-2886-4ffc-9478-96b63d327664"
+    },
+    {
+      "name": "Bread",
+      "type": "Consumable",
+      "description": "Stale",
+      "icon": "\ud83c\udf5e",
+      "stats": {
+        "food": 10
+      },
+      "id": "e9cf131c-c86f-4cba-b099-5f3a22f06372"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "history": [],
+  "map_size": [
+    10,
+    10
+  ]
+}

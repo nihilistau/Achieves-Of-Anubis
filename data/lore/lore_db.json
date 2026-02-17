@@ -1,0 +1,35 @@
+[
+  {
+    "id": "de701c83-23f1-494d-ac28-9a4ad62c5b71",
+    "title": "The Tomb of Ra-Khet",
+    "content": "The tomb was built in the 4th Dynasty, though its architecture suggests influences far older. Whispers speak of the \"Star-Born\", entities that descended upon the sands before the first Pharoah. Ra-Khet, a high priest of the forbidden cult of the Void Sun, sought to harness their power.\n\nHe was sealed alive within this labyrinth, along with his followers. They did not die. They changed.\n\n## The Curse\n\"Those who disturb the dust of the Void shall become dust themselves, but their souls shall wander the geometric halls forever.\"\n\n## Key Locations\n- **The Obsidian Hall**: Where the first ritual took place.\n- **The Mirror Pool**: A pool of liquid mercury that reflects not the face, but the sins.\n- **The Silent Library**: Scrolls written in skin that scream when read.",
+    "tags": [
+      "history",
+      "location"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0
+  },
+  {
+    "id": "62f79cec-03cf-4dd2-a98b-acdbbbb0ba90",
+    "title": "The Hollow Ones",
+    "content": "Former priests, now husk-like entities that weep black oil. They are blind but hear the beating of a heart from miles away.",
+    "tags": [
+      "bestiary",
+      "enemy"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0
+  },
+  {
+    "id": "a52d8d7c-3fe6-4075-b4ed-64963deea7dd",
+    "title": "Sand Blast",
+    "content": "Summons a wave of abrasive sand. Effective against flesh, useless against stone constructs.",
+    "tags": [
+      "spell",
+      "magic"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0
+  }
+]
