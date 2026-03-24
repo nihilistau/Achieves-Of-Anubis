@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RaConstruct - Field Terminal</title>
+    <style>
+        :root {
+            --bg: #050505;
+            --panel-bg: rgba(20, 20, 20, 0.8);
+            --border: #333;
+            --text: #0f0;
+            --accent: #ff0;
+            --highlight: #00ffcc;
+            --danger: #ff4444;
+        }
+
+        body {
+            font-family: "Segoe UI", "Consolas", monospace;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Scanline Overlay for retro-tech feel */
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 1000;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            opacity: 0.1;
+        }
+
+        #terminal-header {
+            padding: 10px 15px;
+            background: rgba(10, 10, 10, 1);
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            color: #888;
+        }
+
+        #main-view {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: #000;
+        }
+
+        /* Map Canvas Simplified */
+        #game-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        #game-grid {
+            position: relative;
+            transition: transform 0.2s ease-out;
+        }
+
+        .grid-cell {
+            width: 50px;
+            height: 50px;
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+        }
+
+        .wall {
+            background: #222;
+            border: 1px solid #333;
+            box-shadow: inset 0 0 10px #000;
+        }
+
+        .player {
+            color: var(--accent);
+            text-shadow: 0 0 15px var(--accent);
+            z-index: 10;
+            font-size: 38px;
+        }
+
+        .enemy {
+            color: var(--danger);
+            text-shadow: 0 0 15px #aa0000;
+            z-index: 5;
+            font-size: 34px;
+        }
+
+        .npc {
+            color: #33ff33;
+            text-shadow: 0 0 15px #00aa00;
+            z-index: 5;
+            font-size: 34px;
+        }
+
+        .exit {
+            color: #cc00ff;
+            z-index: 1;
+            font-size: 30px;
+            opacity: 0.6;
+        }
+
+        /* HUD Overlays */
+        .hud-panel {
+            position: absolute;
+            background: var(--panel-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px;
+            z-index: 500;
+        }
+
+        #party-hud {
+            top: 10px;
+            left: 10px;
+            width: 140px;
+        }
+
+        .hud-stat {
+            font-size: 0.7rem;
+            margin-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-bar {
+            height: 4px;
+            background: #222;
+            width: 100%;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .stat-fill {
+            height: 100%;
+            width: 50%;
+            transition: width 0.3s ease;
+        }
+
+        .hp-fill {
+            background: var(--danger);
+            box-shadow: 0 0 5px var(--danger);
+        }
+
+        .food-fill {
+            background: #ffaa00;
+        }
+
+        #log-hud {
+            bottom: 30%;
+            left: 10px;
+            right: 10px;
+            height: 60px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+            color: #aaa;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            border: none;
+            border-left: 2px solid var(--highlight);
+            padding-left: 10px;
+        }
+
+        /* Mobile D-Pad (Fixed Bottom) */
+        #d-pad-container {
+            height: 250px;
+            background: #0a0a0a;
+            border-top: 2px solid var(--border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .d-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 70px);
+            grid-template-rows: repeat(3, 70px);
+            gap: 15px;
+        }
+
+        .d-btn {
+            width: 70px;
+            height: 70px;
+            background: #1a1a1a;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--highlight);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 0 #000;
+            transition: all 0.1s;
+        }
+
+        .d-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #000;
+            background: var(--highlight);
+            color: #000;
+        }
+
+        .d-center {
+            background: #111;
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Navigation Tabs */
+        #nav-tabs {
+            height: 50px;
+            background: #000;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            align-items: center;
+        }
+
+        .tab-btn {
+            text-align: center;
+            color: #555;
+            font-size: 1.2rem;
+        }
+
+        .tab-btn.active {
+            color: var(--highlight);
+            text-shadow: 0 0 10px var(--highlight);
+        }
+
+        /* Inventory View */
+        #inv-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            z-index: 600;
+            display: none;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        #inv-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .inv-slot {
+            aspect-ratio: 1;
+            background: #111;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border-radius: 4px;
+        }
+
+        .close-btn {
+            padding: 10px;
+            background: var(--danger);
+            color: #000;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header id="terminal-header">
+        <span>SYSTEM: RA.EDGE.01</span>
+        <span id="gold-display">0000 GOLD</span>
+    </header>
+
+    <div id="main-view">
+        <div id="game-container">
+            <div id="game-grid"></div>
+        </div>
+
+        <!-- HUD Overlay -->
+        <div id="party-hud" class="hud-panel">
+            <div class="hud-stat"><span id="p-name">Player</span> <span id="p-hp">10/10</span></div>
+            <div class="stat-bar">
+                <div id="hp-fill" class="stat-fill hp-fill"></div>
+            </div>
+            <div class="hud-stat"><span>STAMINA</span> <span id="p-food">100%</span></div>
+            <div class="stat-bar">
+                <div id="food-fill" class="stat-fill food-fill"></div>
+            </div>
+        </div>
+
+        <div id="log-hud">
+            <div id="log-content">Terminal initialized... linking Beast Canyon...</div>
+        </div>
+
+        <!-- Inventory Overlay -->
+        <div id="inv-overlay">
+            <h2 style="color:var(--highlight); margin-top:0;">Inventory</h2>
+            <div id="inv-grid"></div>
+            <div class="close-btn" onclick="toggleInv(false)">CLOSE UPLINK</div>
+        </div>
+    </div>
+
+    <div id="d-pad-container">
+        <div class="d-pad">
+            <div></div>
+            <div class="d-btn" onclick="cmd('north')">▲</div>
+            <div></div>
+
+            <div class="d-btn" onclick="cmd('west')">◀</div>
+            <div class="d-btn d-center" onclick="cmd('look')">👁</div>
+            <div class="d-btn" onclick="cmd('east')">▶</div>
+
+            <div></div>
+            <div class="d-btn" onclick="cmd('south')">▼</div>
+            <div class="d-btn" onclick="cmd('rest')" style="color:#888; border-color:#222; font-size: 18px;">💤</div>
+        </div>
+    </div>
+
+    <nav id="nav-tabs">
+        <div class="tab-btn active" onclick="toggleInv(false)">🗺️</div>
+        <div class="tab-btn" onclick="toggleInv(true)">🎒</div>
+        <div class="tab-btn" onclick="requestNewGame()">🔄</div>
+    </nav>
+
+    <script>
+        const API_BASE = window.location.origin + "/api";
+        let lastLogLen = 0;
+
+        /**
+         * Send a game action over WebSocket if connected, else fall back to HTTP POST.
+         */
+        function sendViaWS(action) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'action', action: action }));
+            } else {
+                // HTTP fallback
+                fetch(API_BASE + "/game/action", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: action })
+                }).then(refreshState);
+            }
+        }
+
+        async function cmd(action) {
+            if (action === "north") action = "move north";
+            if (action === "south") action = "move south";
+            if (action === "east") action = "move east";
+            if (action === "west") action = "move west";
+
+            // Feedback
+            if (action.includes("look")) {
+                AudioEngine.sonar();
+                triggerHaptic(80);
+            } else {
+                AudioEngine.click();
+                triggerHaptic(30);
+            }
+
+            // All game actions now go via WebSocket (with HTTP fallback)
+            sendViaWS(action);
+        }
+
+        async function refreshState() {
+            try {
+                const res = await fetch(API_BASE + "/game/state");
+                const state = await res.json();
+
+                renderMap(state);
+                renderStats(state);
+                renderLogs(state.history);
+                renderInventory(state.inventory);
+
+                document.getElementById('gold-display').innerText = (state.gold || 0).toString().padStart(4, '0') + " GOLD";
+            } catch (e) {
+                console.error("Link Failure", e);
+            }
+        }
+
+        function renderMap(state) {
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = "";
+
+            const cellSize = 50;
+            const w = state.map_size[0];
+            const h = state.map_size[1];
+
+            grid.style.width = (w * cellSize) + 'px';
+            grid.style.height = (h * cellSize) + 'px';
+
+            // Center the view on player
+            const playerX = state.pos[0] * cellSize;
+            const playerY = state.pos[1] * cellSize;
+            grid.style.transform = `translate(${-playerX + 150}px, ${-playerY + 150}px)`;
+
+            if (state.walls) {
+                state.walls.forEach(pos => {
+                    const el = document.createElement('div');
+                    el.className = 'grid-cell wall';
+                    el.style.left = (pos[0] * cellSize) + 'px';
+                    el.style.top = (pos[1] * cellSize) + 'px';
+                    el.innerText = '#';
+                    grid.appendChild(el);
+                });
+            }
+
+            if (state.enemies) {
+                state.enemies.forEach(e => {
+                    const el = document.createElement('div');
+                    el.className = 'grid-cell enemy';
+                    el.style.left = (e.pos[0] * cellSize) + 'px';
+                    el.style.top = (e.pos[1] * cellSize) + 'px';
+                    el.innerText = '🧟';
+                    grid.appendChild(el);
+                });
+            }
+
+            const p = document.createElement('div');
+            p.className = 'grid-cell player';
+            p.style.left = (state.pos[0] * cellSize) + 'px';
+            p.style.top = (state.pos[1] * cellSize) + 'px';
+            p.innerText = '@';
+            grid.appendChild(p);
+        }
+
+        function renderStats(state) {
+            if (!state.party || state.party.length === 0) return;
+            const p = state.party[0];
+            document.getElementById('p-name').innerText = p.name;
+            document.getElementById('p-hp').innerText = `${p.hp}/${p.max_hp}`;
+            document.getElementById('hp-fill').style.width = (p.hp / p.max_hp * 100) + "%";
+
+            const food = p.stats.food || 100;
+            document.getElementById('p-food').innerText = food + "%";
+            document.getElementById('food-fill').style.width = food + "%";
+        }
+
+        function renderLogs(history) {
+            if (!history || history.length <= lastLogLen) return;
+            const content = document.getElementById('log-content');
+            const newItems = history.slice(lastLogLen);
+
+            let didTakeDamage = false;
+
+            newItems.forEach(txt => {
+                const div = document.createElement('div');
+                div.style.marginBottom = "4px";
+                div.innerText = txt.replace('GM:', '> ');
+                content.appendChild(div);
+
+                // Trigger Haptic for combat/damage
+                if (txt.includes("COMBAT:") || txt.includes("damage!")) {
+                    didTakeDamage = true;
+                }
+            });
+
+            if (didTakeDamage) {
+                triggerHaptic(100);
+                AudioEngine.error();
+
+                // Visual red flash
+                const hud = document.getElementById('main-view');
+                hud.style.boxShadow = "inset 0 0 50px rgba(255, 0, 0, 0.5)";
+                setTimeout(() => hud.style.boxShadow = "none", 200);
+            }
+
+            document.getElementById('log-hud').scrollTop = document.getElementById('log-hud').scrollHeight;
+            lastLogLen = history.length;
+        }
+
+        function renderInventory(inv) {
+            const grid = document.getElementById('inv-grid');
+            grid.innerHTML = "";
+            for (let i = 0; i < 20; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'inv-slot';
+                if (inv && inv[i]) {
+                    slot.innerText = inv[i].icon || '📦';
+                }
+                grid.appendChild(slot);
+            }
+        }
+
+        function toggleInv(show) {
+            document.getElementById('inv-overlay').style.display = show ? 'block' : 'none';
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.tab-btn:nth-child(${show ? 2 : 1})`).classList.add('active');
+        }
+
+        async function requestNewGame() {
+            if (confirm("Reset Field Link?")) {
+                await fetch(API_BASE + "/game/reset", { method: "POST" });
+                refreshState();
+            }
+        }
+
+        let ws;
+        let isStreaming = false;
+        let currentStreamDiv = null;
+
+        function connectWebSocket() {
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${wsProtocol}//${window.location.host}/ws/game`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onmessage = function (event) {
+                const data = JSON.parse(event.data);
+
+                if (data.type === 'state_update') {
+                    // Only full re-render if we aren't currently streaming text to prevent jarring layout shifts
+                    if (!isStreaming) {
+                        const state = data.state;
+                        renderMap(state);
+                        renderStats(state);
+                        renderLogs(state.history);
+                        renderInventory(state.inventory);
+                        document.getElementById('gold-display').innerText = (state.gold || 0).toString().padStart(4, '0') + " GOLD";
+                        checkNPC(state);
+                    }
+                }
+                else if (data.type === 'action_result') {
+                    // Direct response to our WS action
+                    if (data.state) {
+                        renderMap(data.state);
+                        renderStats(data.state);
+                        renderLogs(data.state.history);
+                        renderInventory(data.state.inventory);
+                        document.getElementById('gold-display').innerText = (data.state.gold || 0).toString().padStart(4, '0') + " GOLD";
+                    }
+                }
+                else if (data.type === 'stream_start') {
+                    isStreaming = true;
+                    currentStreamDiv = document.createElement('div');
+                    currentStreamDiv.style.marginBottom = "4px";
+                    currentStreamDiv.style.color = "var(--text)";
+                    currentStreamDiv.innerText = "> ";
+                    document.getElementById('log-content').appendChild(currentStreamDiv);
+                }
+                else if (data.type === 'stream_token') {
+                    if (currentStreamDiv) {
+                        currentStreamDiv.innerText += data.text;
+                        const logHud = document.getElementById('log-hud');
+                        logHud.scrollTop = logHud.scrollHeight;
+                    }
+                }
+                else if (data.type === 'stream_end') {
+                    isStreaming = false;
+                    currentStreamDiv = null;
+                    refreshState(); // Fire a full refresh to sync any background engine state
+                }
+                else if (data.type === 'audio_play') {
+                    // Play the TTS clip generated by Piper
+                    if (data.url && AudioEngine.ctx) {
+                        const audioParams = new Audio(data.url);
+                        audioParams.volume = 0.8;
+                        audioParams.play().catch(e => console.log("Audio playback blocked", e));
+                    }
+                }
+                else if (data.type === 'image_update') {
+                    // Smoothly transition the background image
+                    const mainView = document.getElementById('main-view');
+                    mainView.style.transition = 'background-image 2s ease-in-out';
+                    mainView.style.backgroundImage = `url(${data.url})`;
+                    mainView.style.backgroundSize = 'cover';
+                    mainView.style.backgroundPosition = 'center';
+                }
+                else if (data.type === 'generating_visuals') {
+                    console.log("ComfyUI is dreaming...");
+                }
+                else if (data.type === 'error') {
+                    console.error('WS Error:', data.message);
+                }
+                else if (data.type === 'pong') {
+                    // Heartbeat response
+                }
+            };
+
+            ws.onerror = function (err) {
+                console.error("WebSocket error:", err);
+            };
+
+            ws.onclose = function () {
+                console.warn("WebSocket disconnected. Reconnecting in 2s...");
+                setTimeout(connectWebSocket, 2000);
+            };
+        }
+
+        connectWebSocket();
+
+        // --- AUDIO & HAPTICS ENGINE ---
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            },
+            beep(freq, type = 'square', duration = 0.05, volume = 0.1) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            },
+            click() { this.beep(800, 'square', 0.03, 0.05); },
+            sonar() { this.beep(2000, 'sine', 0.2, 0.03); },
+            error() { this.beep(150, 'sawtooth', 0.3, 0.1); }
+        };
+
+        function triggerHaptic(ms = 30) {
+            if ("vibrate" in navigator) navigator.vibrate(ms);
+        }
+
+        // Initialize audio on first interaction (browser requirement)
+        document.body.addEventListener('touchstart', () => AudioEngine.init(), { once: true });
+        document.body.addEventListener('mousedown', () => AudioEngine.init(), { once: true });
+
+        // --- NPC INTERACTION OVERLAY ---
+        function checkNPC(state) {
+            const overlay = document.getElementById('npc-overlay');
+            const px = state.pos[0];
+            const py = state.pos[1];
+
+            let activeNpc = null;
+            if (state.npcs) {
+                activeNpc = state.npcs.find(n => n.pos[0] === px && n.pos[1] === py);
+            }
+
+            if (activeNpc) {
+                overlay.style.display = "flex";
+                document.getElementById('npc-name').innerText = activeNpc.name;
+
+                // Show a random dialog line
+                const dialogs = activeNpc.dialog || ["..."];
+                document.getElementById('npc-dialog').innerText = '"' + dialogs[Math.floor(Math.random() * dialogs.length)] + '"';
+
+                // Render shop
+                const shopGrid = document.getElementById('npc-shop');
+                shopGrid.innerHTML = "";
+
+                if (activeNpc.shop_inventory) {
+                    activeNpc.shop_inventory.forEach(item => {
+                        const btn = document.createElement('button');
+                        btn.className = "action-btn";
+                        btn.style.width = "100%";
+                        btn.style.marginBottom = "5px";
+                        btn.style.textAlign = "left";
+                        btn.style.display = "flex";
+                        btn.style.justifyContent = "space-between";
+                        btn.innerHTML = `<span>${item.icon} ${item.name}</span> <span style="color:gold;">10g</span>`;
+                        btn.onclick = async () => {
+                            AudioEngine.click();
+                            triggerHaptic(20);
+                            await fetch(API_BASE + "/game/buy", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ item_name: item.name, cost: 10, icon: item.icon })
+                            });
+                            refreshState();
+                        };
+                        shopGrid.appendChild(btn);
+                    });
+                }
+            } else {
+                overlay.style.display = "none";
+            }
+        }
+
+    </script>
+
+    <!-- NPC Interaction Overlay -->
+    <div id="npc-overlay"
+        style="position:fixed; top:10%; left:5%; width:90%; padding:20px; background:rgba(0,0,0,0.9); border:2px solid var(--highlight); z-index:5000; display:none; flex-direction:column; gap:15px;">
+        <div
+            style="display:flex; align-items:center; gap:15px; border-bottom:1px solid var(--highlight); padding-bottom:10px;">
+            <div style="font-size:40px;">🧙‍♂️</div>
+            <h2 id="npc-name" style="color:var(--highlight); margin:0;">Wandering Trader</h2>
+        </div>
+        <p id="npc-dialog" style="color:var(--text); font-style:italic; margin:0; line-height:1.4;"></p>
+        <div id="npc-shop" style="display:flex; flex-direction:column; gap:8px;">
+            <!-- Shop items injected here -->
+        </div>
+        <button class="action-btn" style="margin-top:10px; background:#440000; border-color:red; color:red;"
+            onclick="document.getElementById('npc-overlay').style.display='none';">Walk Away</button>
+    </div>
+
+    <!-- Mobile Engagement Overlay (to allow audio) -->
+    <div id="boot-overlay" onclick="this.style.display='none'; AudioEngine.init();"
+        style="position:fixed; top:0; left:0; width:100%; height:100%; background:#000; z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center; border: 5px solid var(--highlight);">
+        <h1 style="color:var(--highlight); text-shadow: 0 0 20px var(--highlight);">[ FIELD TERMINAL ]</h1>
+        <p style="color:#666;">- SECURE LINK ESTABLISHED -</p>
+        <div
+            style="margin-top: 40px; border: 1px solid var(--highlight); padding: 10px 40px; color: var(--highlight); animation: blink 1s infinite; cursor: pointer;">
+            TAP TO ENGAGE</div>
+    </div>
+
+    <style>
+        @keyframes blink {
+            50% {
+                opacity: 0.3;
+            }
+        }
+    </style>
+
+</body>
+
+</html>

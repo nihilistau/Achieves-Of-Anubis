@@ -10,3 +10,7 @@ numpy
 pandas
 pytest
 flake8
+rich
+httpx
+fastmcp
+websocket-client

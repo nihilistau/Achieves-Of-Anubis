@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scarab of Ra - Agent Council</title>
+    <style>
+        body {
+            background-color: #111;
+            color: #d4d4d4;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            height: 100vh;
+        }
+
+        #sidebar {
+            width: 300px;
+            background: #1e1e1e;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .log-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-left: 2px solid #555;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .log-role {
+            font-weight: bold;
+            color: #ce9178;
+        }
+
+        .log-content {
+            color: #ccc;
+        }
+
+        #stage {
+            flex: 1;
+            position: relative;
+            background: #000;
+            background-image:
+                radial-gradient(#333 1px, transparent 1px),
+                radial-gradient(#222 1px, transparent 1px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* 2.5D Environment */
+        .room {
+            position: absolute;
+            border: 2px solid #444;
+            background: rgba(30, 30, 30, 0.8);
+            transform-style: preserve-3d;
+        }
+
+        .room-label {
+            position: absolute;
+            top: -25px;
+            left: 0;
+            color: #888;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #bar-room {
+            top: 50px;
+            left: 50px;
+            width: 400px;
+            height: 300px;
+            border-color: #ce9178;
+        }
+
+        #library-room {
+            top: 50px;
+            right: 50px;
+            width: 300px;
+            height: 500px;
+            border-color: #4ec9b0;
+        }
+
+        #council-room {
+            bottom: 50px;
+            left: 150px;
+            width: 500px;
+            height: 200px;
+            border-color: #dcdcaa;
+        }
+
+        /* Agent Avatars */
+        .agent {
+            position: absolute;
+            width: 60px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.5s ease-in-out;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        .agent-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #555;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+            border: 2px solid #fff;
+        }
+
+        .agent-name {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 0.7em;
+            margin-top: 5px;
+            white-space: nowrap;
+        }
+
+        .thought-bubble {
+            position: absolute;
+            bottom: 85px;
+            background: #fff;
+            color: #000;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            width: 150px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 101;
+        }
+
+        .thought-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #fff transparent transparent transparent;
+        }
+
+        .agent.talking .thought-bubble {
+            opacity: 1;
+        }
+
+        .agent.talking .agent-icon {
+            transform: scale(1.1);
+            border-color: #f1c40f;
+        }
+
+        /* Furniture */
+        .table {
+            position: absolute;
+            background: #3e3e42;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="sidebar">
+        <div style="padding: 10px; border-bottom: 1px solid #333; font-weight: bold;">
+            Agent Log
+            <span style="float:right; font-size:0.8em; color:green;">● Live</span>
+        </div>
+        <div id="log-container" class="log-panel"></div>
+        <button id="btn-metrics"
+            style="padding:15px; background:#111; color:#4ec9b0; border:none; border-top:1px solid #333; font-weight:bold; cursor:pointer;"
+            onclick="toggleMetrics()">
+            VIEW METRICS
+        </button>
+    </div>
+
+    <div id="stage">
+
+        <!-- The Bar (Game Master / Director) -->
+        <div id="bar-room" class="room">
+            <div class="room-label">The Speakeasy (Engine)</div>
+            <div class="table" style="top: 100px; left: 100px; width: 200px; height: 60px;"></div>
+            <div class="table" style="top: 20px; right: 20px; width: 40px; height: 260px;"></div> <!-- Bar counter -->
+        </div>
+
+        <!-- The Library (Writers / Lore) -->
+        <div id="library-room" class="room">
+            <div class="room-label">The Archives (Lore)</div>
+            <div id="bookshelf" class="table"
+                style="top: 50px; left: 20px; width: 20px; height: 400px; background: #5a4033; cursor: pointer; border: 1px solid #3e2b22;"
+                title="Click to open Knowledge Base"></div> <!-- Bookshelf -->
+            <div class="table" style="top: 200px; left: 100px; width: 120px; height: 120px; border-radius: 50%;"></div>
+            <!-- Round Table -->
+        </div>
+
+        <!-- The Council Chamber (Rules / Narrative) -->
+        <div id="council-room" class="room">
+            <div class="room-label">High Council (Logic)</div>
+            <div class="table" style="top: 80px; left: 50px; width: 400px; height: 80px;"></div> <!-- Long Table -->
+        </div>
+
+    </div>
+
+    <div id="lore-modal"
+        style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:600px; height:400px; background:#1e1e1e; border:2px solid #4ec9b0; z-index:2000; padding:20px; box-shadow:0 0 50px rgba(0,0,0,0.8); overflow:hidden; flex-direction:column;">
+        <h2 style="color:#4ec9b0; margin-top:0; border-bottom:1px solid #333; padding-bottom:10px;">The Archives
+            (Knowledge Base)</h2>
+        <div id="lore-content" style="flex:1; overflow-y:auto; color:#ccc; font-family:'Courier New', monospace;">
+            Loading scrolls...
+        </div>
+        <button onclick="document.getElementById('lore-modal').style.display='none'"
+            style="margin-top:10px; background:#333; color:#fff; border:none; padding:8px; cursor:pointer;">Close
+            Tome</button>
+    </div>
+
+    <!-- Metrics Modal -->
+    <div id="metrics-modal"
+        style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:800px; height:500px; background:#1e1e1e; border:2px solid #ce9178; z-index:2000; padding:20px; box-shadow:0 0 50px rgba(0,0,0,0.8); overflow:hidden; flex-direction:column;">
+        <h2 style="color:#ce9178; margin-top:0; border-bottom:1px solid #333; padding-bottom:10px;">Council Performance
+            Metrics (EvaluatorAgent)</h2>
+        <div style="flex:1; overflow-y:auto; color:#ccc; font-family:'Segoe UI', sans-serif;">
+            <table id="metrics-table" style="width:100%; text-align:left; border-collapse:collapse; font-size: 0.9em;">
+                <thead>
+                    <tr style="border-bottom:2px solid #555;">
+                        <th style="padding:5px;">ID</th>
+                        <th style="padding:5px;">Overall</th>
+                        <th style="padding:5px;">Tone Match</th>
+                        <th style="padding:5px;">Lore Accuracy</th>
+                        <th style="padding:5px;">Action Clarity</th>
+                    </tr>
+                </thead>
+                <tbody id="metrics-tbody">
+                </tbody>
+            </table>
+        </div>
+        <button onclick="document.getElementById('metrics-modal').style.display='none'"
+            style="margin-top:10px; background:#333; color:#fff; border:none; padding:8px; cursor:pointer;">Close
+            Metrics</button>
+    </div>
+
+    <script>
+        const agents = {
+            "GameMaster": { icon: "🎩", room: "bar-room", x: 300, y: 150 },
+            "Director": { icon: "🎬", room: "bar-room", x: 150, y: 50 },
+            "Writer": { icon: "✍️", room: "library-room", x: 150, y: 250 },
+            "LoreKeeper": { icon: "📚", room: "library-room", x: 50, y: 150 },
+            "Proposer": { icon: "💡", room: "council-room", x: 100, y: 50 },
+            "Critic": { icon: "🧐", room: "council-room", x: 250, y: 50 },
+            "Judge": { icon: "⚖️", room: "council-room", x: 400, y: 50 },
+            "RuleExpert": { icon: "📐", room: "council-room", x: 100, y: 150 },
+            "Arbiter": { icon: "🔨", room: "council-room", x: 400, y: 150 }
+        };
+
+        const renderedAgents = {};
+        let lastLogId = 0;
+
+        function init() {
+            const stage = document.getElementById('stage');
+
+            for (const [name, data] of Object.entries(agents)) {
+                const el = document.createElement('div');
+                el.className = 'agent';
+                el.innerHTML = `
+                    <div class="thought-bubble">Thinking...</div>
+                    <div class="agent-icon">${data.icon}</div>
+                    <div class="agent-name">${name}</div>
+                `;
+
+                // Position relative to room
+                const room = document.getElementById(data.room);
+                const rect = room.getBoundingClientRect();
+                const stageRect = stage.getBoundingClientRect();
+
+                // Initial placement (relative to stage for smooth transitions between rooms)
+                // Actually, let's just append to stage and use absolute coords based on room
+                stage.appendChild(el);
+                renderedAgents[name] = { el: el, data: data };
+
+                moveAgentToRoom(name, data.room, data.x, data.y);
+            }
+
+            setInterval(pollLogs, 1000);
+        }
+
+        function moveAgentToRoom(name, roomId, localX, localY) {
+            const agent = renderedAgents[name];
+            const room = document.getElementById(roomId);
+
+            // Calculate absolute position
+            const roomLeft = room.offsetLeft;
+            const roomTop = room.offsetTop;
+
+            agent.el.style.left = (roomLeft + localX) + 'px';
+            agent.el.style.top = (roomTop + localY) + 'px';
+        }
+
+        async function pollLogs() {
+            try {
+                const res = await fetch('/api/admin/logs?after=' + lastLogId);
+                const data = await res.json();
+
+                data.logs.forEach(log => {
+                    lastLogId = Math.max(lastLogId, log.id);
+                    addLogEntry(log);
+                    animateAgent(log);
+                });
+            } catch (e) {
+                // console.error(e);
+            }
+        }
+
+        function addLogEntry(log) {
+            const container = document.getElementById('log-container');
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.innerHTML = `<div class="log-role">${log.agent}</div><div class="log-content">${log.message}</div>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function animateAgent(log) {
+            const name = log.agent;
+            if (!renderedAgents[name]) return;
+
+            const agent = renderedAgents[name];
+            const bubble = agent.el.querySelector('.thought-bubble');
+
+            // Update thought
+            bubble.innerText = log.message.length > 50 ? log.message.substring(0, 50) + "..." : log.message;
+
+            // Pop effect
+            agent.el.classList.add('talking');
+
+            // Clear after delay
+            setTimeout(() => {
+                agent.el.classList.remove('talking');
+            }, 3000);
+        }
+
+        document.getElementById('bookshelf').onclick = async () => {
+            const modal = document.getElementById('lore-modal');
+            modal.style.display = 'flex';
+            const content = document.getElementById('lore-content');
+
+            try {
+                const res = await fetch('/api/lore');
+                const data = await res.json();
+                content.innerHTML = data.map(entry => `
+                    <div style="margin-bottom:15px; border-bottom:1px solid #333; padding-bottom:5px;">
+                        <strong style="color:#ce9178">[${entry.title}]</strong>
+                        <div style="font-size:0.9em; margin-top:5px;">${entry.content}</div>
+                        <div style="font-size:0.7em; color:#666; margin-top:3px;">Tags: ${entry.tags.join(', ')}</div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                content.innerText = "The scrolls are crumbling... (Error loading lore)";
+            }
+        };
+
+        async function toggleMetrics() {
+            const modal = document.getElementById('metrics-modal');
+            modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
+            if (modal.style.display === 'none') return;
+
+            const tbody = document.getElementById('metrics-tbody');
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px;">Fetching telemetry...</td></tr>';
+
+            try {
+                const res = await fetch('/api/agent/events?limit=100');
+                const data = await res.json();
+
+                // Filter for Evaluator Scorecards
+                const scorecards = data.events.filter(e => e.event_type === "scorecard");
+
+                if (scorecards.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px;">No metrics recorded yet.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = scorecards.map(sc => {
+                    try {
+                        const parsed = JSON.parse(sc.context);
+                        return `
+                        <tr style="border-bottom:1px solid #333;">
+                            <td style="padding:10px; color:#888;">#${sc.id}</td>
+                            <td style="padding:10px; font-weight:bold; color:${parsed.overall_score > 7 ? '#4ec9b0' : '#ce9178'}">${parsed.overall_score}/10</td>
+                            <td style="padding:10px;">${parsed.tone_match}</td>
+                            <td style="padding:10px;">${parsed.lore_accuracy}</td>
+                            <td style="padding:10px;">${parsed.action_clarity}</td>
+                        </tr>
+                        `;
+                    } catch {
+                        return '';
+                    }
+                }).join('');
+
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:red;">Error fetching telemetry.</td></tr>';
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>

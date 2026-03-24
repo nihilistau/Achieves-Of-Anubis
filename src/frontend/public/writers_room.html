@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scarab of Ra - The Writer's Room</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #1a1a1a;
+            color: #d4d4d4;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .panel {
+            background-color: #252526;
+            border: 1px solid #3e3e42;
+            padding: 20px;
+            margin: 10px;
+            border-radius: 5px;
+            overflow-y: auto;
+        }
+        #left-col { width: 20%; }
+        #mid-col { width: 50%; }
+        #right-col { width: 30%; }
+        
+        h1, h2 { color: #ce9178; }
+        
+        .char-item {
+            padding: 10px;
+            border-bottom: 1px solid #3e3e42;
+            cursor: pointer;
+        }
+        .char-item:hover { background-color: #3e3e42; }
+        .char-item.active { background-color: #0e639c; color: white; }
+        
+        input, textarea, select {
+            width: 100%;
+            background-color: #3c3c3c;
+            border: 1px solid #3e3e42;
+            color: white;
+            padding: 8px;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+        textarea { height: 150px; resize: vertical; }
+        
+        button {
+            background-color: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover { background-color: #1177bb; }
+        button.secondary { background-color: #3e3e42; }
+        
+        .loading { color: #ce9178; font-style: italic; display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="left-col" class="panel">
+        <h2>Party</h2>
+        <div id="char-list"></div>
+        <button onclick="window.location.href='/'" class="secondary">Back to Game</button>
+    </div>
+
+    <div id="mid-col" class="panel">
+        <h2>Character Details</h2>
+        <div id="editor" style="display:none;">
+            <label>Name</label>
+            <input type="text" id="char-name" readonly>
+            
+            <label>Class</label>
+            <input type="text" id="char-class" readonly>
+            
+            <label>Personality Traits</label>
+            <input type="text" id="char-personality" placeholder="Stoic, Greedy, Paranoid...">
+            
+            <label>Appearance</label>
+            <textarea id="char-appearance" style="height: 80px;"></textarea>
+            
+            <label>Backstory</label>
+            <textarea id="char-backstory"></textarea>
+            
+            <button onclick="saveCharacter()">Save Changes</button>
+        </div>
+        <div id="no-selection">Select a character to edit.</div>
+    </div>
+
+    <div id="right-col" class="panel">
+        <h2>AI Assistant</h2>
+        <p>Use the Lead Writer (AI) to flesh out this character.</p>
+        
+        <label>Tone</label>
+        <select id="gen-tone">
+            <option value="Tragic">Tragic (Lovecraftian)</option>
+            <option value="Heroic">Heroic (Pulp Adventure)</option>
+            <option value="Sinister">Sinister (Cultist)</option>
+            <option value="Academic">Academic (Scholar)</option>
+        </select>
+        
+        <button onclick="generateDetails()">Generate Backstory & Personality</button>
+        <div id="loading-indicator" class="loading">The Writer is thinking...</div>
+        
+        <hr>
+        
+        <div id="generation-preview" style="display:none; margin-top: 20px; border: 1px dashed #555; padding: 10px;">
+            <h3>Preview</h3>
+            <p id="preview-text"></p>
+            <button onclick="applyPreview()">Apply to Character</button>
+        </div>
+    </div>
+
+    <script>
+        let gameState = null;
+        let selectedChar = null;
+        let generatedData = null;
+
+        async function loadGame() {
+            const res = await fetch('/api/game/state');
+            gameState = await res.json();
+            renderList();
+        }
+
+        function renderList() {
+            const list = document.getElementById('char-list');
+            list.innerHTML = '';
+            gameState.party.forEach(char => {
+                const div = document.createElement('div');
+                div.className = 'char-item';
+                div.innerText = `${char.name} (${char.char_class})`;
+                div.onclick = () => selectChar(char, div);
+                list.appendChild(div);
+            });
+        }
+
+        function selectChar(char, element) {
+            selectedChar = char;
+            
+            // UI Toggle
+            document.querySelectorAll('.char-item').forEach(e => e.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('editor').style.display = 'block';
+            document.getElementById('no-selection').style.display = 'none';
+            
+            // Populate Fields
+            document.getElementById('char-name').value = char.name;
+            document.getElementById('char-class').value = char.char_class;
+            
+            const identity = char.identity || {};
+            document.getElementById('char-personality').value = (identity.personality || []).join(', ');
+            document.getElementById('char-appearance').value = identity.appearance || "";
+            document.getElementById('char-backstory').value = identity.backstory || "";
+            
+            // Reset Gen
+            document.getElementById('generation-preview').style.display = 'none';
+        }
+
+        async function generateDetails() {
+            if (!selectedChar) return;
+            
+            const indicator = document.getElementById('loading-indicator');
+            indicator.style.display = 'block';
+            
+            const tone = document.getElementById('gen-tone').value;
+            
+            try {
+                const res = await fetch('/api/writer/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        name: selectedChar.name,
+                        char_class: selectedChar.char_class,
+                        tone: tone
+                    })
+                });
+                
+                generatedData = await res.json();
+                
+                if (generatedData.error) {
+                    alert("Error: " + generatedData.error);
+                } else {
+                    document.getElementById('preview-text').innerHTML = `
+                        <strong>Personality:</strong> ${generatedData.personality.join(', ')}<br><br>
+                        <strong>Appearance:</strong> ${generatedData.appearance}<br><br>
+                        <strong>Backstory:</strong> ${generatedData.backstory}
+                    `;
+                    document.getElementById('generation-preview').style.display = 'block';
+                }
+            } catch (e) {
+                alert("Network Error: " + e);
+            } finally {
+                indicator.style.display = 'none';
+            }
+        }
+
+        function applyPreview() {
+            if (!generatedData) return;
+            
+            document.getElementById('char-personality').value = generatedData.personality.join(', ');
+            document.getElementById('char-appearance').value = generatedData.appearance;
+            document.getElementById('char-backstory').value = generatedData.backstory;
+            
+            document.getElementById('generation-preview').style.display = 'none';
+        }
+
+        async function saveCharacter() {
+            if (!selectedChar) return;
+            
+            const updateData = {
+                name: selectedChar.name,
+                personality: document.getElementById('char-personality').value, // Backend expects comma-separated string based on previous schema
+                appearance: document.getElementById('char-appearance').value,
+                backstory: document.getElementById('char-backstory').value
+            };
+            
+            await fetch('/api/game/character/update', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(updateData)
+            });
+            
+            alert("Character Updated!");
+            loadGame(); // Refresh
+        }
+
+        // Init
+        loadGame();
+    </script>
+</body>
+</html>

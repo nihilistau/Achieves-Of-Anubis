@@ -36,160 +36,49 @@ from dataclasses import dataclass, field
 
 # Import Narrative Council
 # In the agentic framework, the Engine consults the Council for flavor text.
-from framework.scara_council import NarrativeCouncil
+from framework.council import ScarabCouncil
+from framework.rules_council import RulesCouncil
 
-# ==========================================
-# Section 0: RPG Systems (Data Models)
-# ==========================================
+# Import Data Models & Map Gen
+from .entities import Item, Enemy, NPC, Character
+from .map_gen import WorldGenerator
+from .events import GLOBAL_EVENT_BUS, GameEvent
 
-@dataclass
-class Item:
-    """
-    Represents an item in the game world.
-    
-    Attributes:
-        name (str): The display name of the item.
-        type (str): Category (Weapon, Armor, Consumable, Tool, Artifact).
-        description (str): Flavor text.
-        icon (str): Emoji or asset reference for UI.
-        stats (Dict[str, int]): Gameplay effects (e.g., {"melee": 5, "hp": 20}).
-        id (str): Unique identifier.
-    """
-    name: str
-    type: str
-    description: str
-    icon: str = "📦"
-    stats: Dict[str, int] = field(default_factory=dict)
-    id: str = field(default_factory=lambda: str(uuid.uuid4()))
-
-@dataclass
-class Enemy:
-    """
-    Represents a hostile entity in the dungeon.
-    
-    Attributes:
-        id (str): Unique identifier.
-        name (str): Display name (e.g., "Mummy").
-        pos (Tuple[int, int]): Current (x, y) coordinates on the map.
-        icon (str): Emoji or asset reference.
-        state (str): AI state ("idle", "alert", "stalking").
-        hp (int): Current health points.
-    """
-    id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    name: str = "Mummy"
-    pos: Tuple[int, int] = (0, 0)
-    icon: str = "🧟"
-    state: str = "idle"
-    hp: int = 50
-
-@dataclass
-class NPC:
-    """
-    Represents a friendly or neutral Non-Player Character.
-    
-    Attributes:
-        id (str): Unique identifier.
-        name (str): Display name (e.g., "Merchant").
-        pos (Tuple[int, int]): Current (x, y) coordinates.
-        icon (str): Emoji or asset reference.
-        dialog (List[str]): List of lines the NPC can say.
-        shop_inventory (List[Item]): Items available for trade.
-    """
-    id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    name: str = "Merchant"
-    pos: Tuple[int, int] = (0, 0)
-    icon: str = "🧙‍♂️"
-    dialog: List[str] = field(default_factory=list)
-    shop_inventory: List[Item] = field(default_factory=list)
-
-    def to_dict(self) -> Dict[str, Any]:
-        """Custom serialization to handle nested Item objects."""
-        d = vars(self).copy()
-        d["shop_inventory"] = [vars(i) for i in self.shop_inventory]
-        return d
-
-@dataclass
-class Character:
-    """
-    Represents a player-controlled party member.
-    
-    This class bridges the gap between hard RPG stats (HP, Str) and 
-    narrative identity (Personality, Backstory).
-    """
-    # Core Identity
-    name: str = "Unknown"
-    char_class: str = "Commoner"
-    
-    # Narrative Attributes (Used by Soft Engine)
-    portrait: str = "default.png"
-    age: int = 25
-    sex: str = "Unknown"
-    alignment: str = "Neutral"
-    appearance: str = "A mysterious figure."
-    backstory: str = "No history recorded."
-    lineage: str = "Unknown"
-    
-    # AI Personality Model (Used by AgentScope)
-    personality: List[str] = field(default_factory=list)
-    likes: List[str] = field(default_factory=list)
-    dislikes: List[str] = field(default_factory=list)
-    
-    # Survival Stats (Managed by Hard Engine)
-    hp: int = 100
-    max_hp: int = 100
-    mana: int = 50
-    max_mana: int = 50
-    food: int = 100 # Hunger (0 = Starving)
-    drink: int = 100 # Thirst (0 = Dehydrated)
-    luck: int = 10
-    
-    # Combat Attributes
-    strength: int = 10
-    melee: int = 10
-    range_stat: int = 10
-    magic: int = 10
-    
-    # Equipment & Status
-    status_effects: List[str] = field(default_factory=list)
-    inventory: List[Item] = field(default_factory=list) # Personal inventory (deprecated in favor of shared?)
-    equipment: Dict[str, Optional[Item]] = field(default_factory=lambda: {"main_hand": None, "armor": None})
-
-    def to_dict(self) -> Dict[str, Any]:
-        """Serialize the character for API/Storage."""
-        return {
-            "name": self.name,
-            "class": self.char_class,
-            "identity": {
-                "age": self.age, "sex": self.sex, "alignment": self.alignment,
-                "appearance": self.appearance, "backstory": self.backstory,
-                "lineage": self.lineage, "personality": self.personality,
-                "likes": self.likes, "dislikes": self.dislikes
-            },
-            "portrait": self.portrait,
-            "stats": {
-                "hp": self.hp, "max_hp": self.max_hp,
-                "mana": self.mana, "max_mana": self.max_mana,
-                "food": self.food, "drink": self.drink,
-                "luck": self.luck,
-                "strength": self.strength,
-                "melee": self.melee,
-                "range": self.range_stat,
-                "magic": self.magic
-            },
-            "status": self.status_effects,
-            "inventory": [vars(i) for i in self.inventory],
-            "equipment": {k: (vars(v) if v else None) for k, v in self.equipment.items()}
-        }
+# ---- System Mixins (modular subsystem extraction) ----
+from .combat import CombatSystem        # Enemy AI, attack resolution, survival ticks
+from .echo import EchoSystem            # Death recording + ghost surfacing
+from .movement import MovementSystem    # Cardinal movement + turn loop
+from .inventory import InventorySystem  # Pickup, drop, swap, equip
+from .characters import CharacterSystem  # Party update + recruit
 
 # ==========================================
 # Section 1: Game State Container
 # ==========================================
+
+
 
 class GameState:
     """
     Holds the mutable state of a single game session.
     All transient game data lives here.
     """
+
+    # Curse Phase thresholds (turn-based escalation)
+    CURSE_PHASE_THRESHOLDS = {
+        1: (0, "Whispers"),       # Turns 0-15: subtle wrongness
+        2: (16, "Stalking"),      # Turns 16-45: active hunting
+        3: (46, "Convergence"),   # Turns 46+: the tomb closes in
+    }
+
+    # Level names for narrative context
+    LEVEL_NAMES = {
+        1: "The Antechamber",
+        2: "The Hall of Records",
+        3: "The Lower Sanctum",
+        4: "The Ceremonial Chamber",
+        5: "The Depths",
+    }
+
     def __init__(self):
         # Time & Progression
         self.turn_count = 0
@@ -216,6 +105,26 @@ class GameState:
         # Logs
         self.history: List[str] = [] # Action log for the frontend console
         self.game_over = False
+        self.status = "RUNNING" # START, RUNNING, PAUSED, GAME_OVER
+
+    def get_curse_phase(self) -> dict:
+        """Return the current curse phase based on turn count.
+
+        Returns:
+            dict with 'phase' (int 1-3), 'name' (str), and 'turn' (int).
+        """
+        phase = 1
+        name = "Whispers"
+        for p, (threshold, p_name) in self.CURSE_PHASE_THRESHOLDS.items():
+            if self.turn_count >= threshold:
+                phase = p
+                name = p_name
+        return {"phase": phase, "name": name, "turn": self.turn_count}
+
+    @property
+    def level_name(self) -> str:
+        """Human-readable name for the current dungeon level."""
+        return self.LEVEL_NAMES.get(self.level, f"Level {self.level}")
 
     def _init_default_party(self):
         """Initializes the starting party members for a new game."""
@@ -246,11 +155,19 @@ class GameState:
             "inventory": [(vars(i) if i else None) for i in self.inventory],
             "gold": self.gold,
             "history": self.history[-20:], # Only send recent history
-            "map_size": self.map_size
+            "map_size": self.map_size,
+            "status": self.status,
+            "game_over": self.game_over,
+            "curse_phase": self.get_curse_phase(),
+            "level_name": self.level_name,
         }
         
     def save_to_file(self, filename="autosave.json"):
-        """Persist state to disk."""
+        """Persist state to disk, validating against path traversal."""
+        # Security: Validate filename to prevent directory traversal
+        if not re.match(r"^[\w\-\.]+$", filename):
+            raise ValueError("Invalid filename")
+            
         save_dir = os.path.join(os.path.dirname(__file__), "..", "..", "data", "saves")
         if not os.path.exists(save_dir):
             os.makedirs(save_dir)
@@ -279,6 +196,8 @@ class GameState:
         self.map_size = tuple(data.get("map_size", (10,10)))
         self.gold = data.get("gold", 100)
         self.history = data.get("history", [])
+        self.status = data.get("status", "RUNNING")
+        self.game_over = data.get("game_over", False)
         
         # Sets (Walls, Exits)
         self.walls = set(tuple(w) for w in data.get("walls", []))
@@ -324,148 +243,65 @@ class GameState:
                 dislikes=p_data["identity"].get("dislikes", [])
             )
             # Restore Stats
-            stats = p_data["stats"]
-            c.hp = stats["hp"]
-            c.max_hp = stats["max_hp"]
-            c.mana = stats["mana"]
-            c.max_mana = stats["max_mana"]
-            c.strength = stats["strength"]
-            c.melee = stats["melee"]
-            c.range_stat = stats["range"]
-            c.magic = stats.get("magic", 10)
-            c.luck = stats.get("luck", 10)
-            
+            stats = p_data.get("stats", {})
+            c.hp = stats.get("hp", c.hp)
+            c.max_hp = stats.get("max_hp", c.max_hp)
+            c.mana = stats.get("mana", c.mana)
+            c.max_mana = stats.get("max_mana", c.max_mana)
+            c.strength = stats.get("strength", c.strength)
+            c.melee = stats.get("melee", c.melee)
+            c.range_stat = stats.get("range", c.range_stat)
+            c.magic = stats.get("magic", c.magic)
+            c.luck = stats.get("luck", c.luck)
+            c.food = stats.get("food", c.food)
+            c.drink = stats.get("drink", c.drink)
+
+            # Restore status effects
+            c.status_effects = p_data.get("status", [])
+
+            # Restore equipment
+            equip_data = p_data.get("equipment", {})
+            for slot, item_data in equip_data.items():
+                if item_data:
+                    c.equipment[slot] = Item(**item_data)
+                else:
+                    c.equipment[slot] = None
+
             self.party.append(c)
             
         return True
 
 # ==========================================
-# Section 2: Procedural Generation Logic
-# ==========================================
-
-class WorldGenerator:
-    """
-    Handles the creation of the game world.
-    Generates walls, items, exits, and enemy spawns based on level difficulty.
-    """
-    def __init__(self, size: Tuple[int, int] = (10, 10)):
-        self.size = size
-        
-    def generate_level(self, level: int = 1) -> Tuple[Set[Tuple[int, int]], Set[Tuple[int, int]], Dict[Tuple[int, int], Item], List[Enemy], List[NPC]]:
-        """
-        Generates a full level layout.
-        
-        Algorithm:
-        1.  Create a box of outer walls.
-        2.  Sprinkle random internal walls (density increases with level).
-        3.  Place exactly 1 Exit.
-        4.  Place items and enemies in valid (empty) spots.
-        
-        Args:
-            level (int): Difficulty level (1-5).
-            
-        Returns:
-            Tuple containing walls, exits, items, enemies, and NPCs.
-        """
-        walls = set()
-        exits = set()
-        items = {}
-        enemies = []
-        npcs = []
-        
-        # 1. Outer Walls (The Box)
-        for x in range(self.size[0]):
-            walls.add((x, -1))
-            walls.add((x, self.size[1]))
-        for y in range(self.size[1]):
-            walls.add((-1, y))
-            walls.add((self.size[0], y))
-
-        # 2. Random Obstacles (Density increases with level)
-        area = self.size[0] * self.size[1]
-        density = 0.2 + (level * 0.02)
-        num_walls = int(area * density)
-        
-        while len(walls) < num_walls:
-            pos = self._random_pos()
-            if pos != (0, 0): walls.add(pos)
-            
-        # 3. Exits (Doors) - Always 1 per level
-        while len(exits) < 1:
-            pos = self._random_pos()
-            if pos != (0, 0) and pos not in walls:
-                exits.add(pos)
-                
-        # 4. Win Item (Golden Scarab) at Level 5
-        if level == 5:
-            scarab_pos = self._random_pos()
-            while scarab_pos in walls or scarab_pos == (0,0) or scarab_pos in exits:
-                 scarab_pos = self._random_pos()
-            items[scarab_pos] = Item("Golden Scarab", "Artifact", "The key to eternal life (and winning).", "🪲", {"value": 1000})
-
-        # 5. Items (Loot)
-        if level != 5:
-            loot_table = [
-                Item("Health Potion", "Consumable", "Restores HP", "🧪", {"hp": 20}),
-                Item("Mana Crystal", "Consumable", "Restores Mana", "💎", {"mana": 20}),
-                Item("Ancient Coin", "Valuable", "Old currency", "🪙", {"value": 10}),
-                Item("Scarab Amulet", "Armor", "Protects against curse", "🧿", {"luck": 5}),
-                Item("Khopesh", "Weapon", "Curved blade", "🗡️", {"melee": 5})
-            ]
-            
-            for _ in range(3 + level):
-                pos = self._random_pos()
-                if pos != (0, 0) and pos not in walls and pos not in exits and pos not in items:
-                    items[pos] = random.choice(loot_table)
-        
-        # 6. Enemies (Scale with Level)
-        num_enemies = 1 + (level // 2)
-        for _ in range(num_enemies):
-            epos = self._random_pos()
-            while epos in walls or epos == (0,0) or epos in exits:
-                epos = self._random_pos()
-            
-            hp = 30 + (level * 10)
-            name = f"Mummy Lvl {level}"
-            if level == 5:
-                name = "Pharaohs Guardian"
-                hp = 100
-                
-            enemies.append(Enemy(pos=epos, name=name, hp=hp))
-            
-        # 7. NPCs (Only on lower levels)
-        if level <= 3 and random.random() > 0.6:
-            npos = self._random_pos()
-            while npos in walls or npos == (0,0):
-                npos = self._random_pos()
-            
-            merchant = NPC(pos=npos, name="Wandering Trader", icon="🧙‍♂️")
-            merchant.dialog = ["Welcome, traveler.", "Only dust remains here.", "Trade?"]
-            merchant.shop_inventory = [
-                Item("Torch", "Tool", "Lights the way", "🔥", {"light": 10}),
-                Item("Rope", "Tool", "For climbing", "➰", {"utility": 5}),
-                Item("Obsidian Dagger", "Weapon", "Sharp", "🗡️", {"melee": 8})
-            ]
-            npcs.append(merchant)
-            
-        return walls, exits, items, enemies, npcs
-
-    def _random_pos(self) -> Tuple[int, int]:
-        return (random.randint(0, self.size[0]-1), random.randint(0, self.size[1]-1))
-
 # ==========================================
 # Section 3: Main Game Controller
 # ==========================================
 
-class ScarabOfRaGame:
+class ScarabOfRaGame(
+    CombatSystem,
+    EchoSystem,
+    MovementSystem,
+    InventorySystem,
+    CharacterSystem,
+):
     """
-    The Facade Controller for the game system.
-    
-    This class exposes the public API for the frontend/API layer.
-    It orchestrates the interaction between the "Hard" engine logic (State, Generator)
-    and the "Soft" narrative logic (Agents, Council).
+    The Facade Controller for the Scarab of Ra game.
+
+    This class is intentionally thin — it is a pure coordinator that wires
+    together the modular subsystems and exposes the public API used by the
+    FastAPI backend.
+
+    Subsystem modules (all in src/game/):
+        combat.py     — CombatSystem    : enemy AI, attack resolution, survival ticks
+        echo.py       — EchoSystem      : death recording, ghost surfacing
+        movement.py   — MovementSystem  : cardinal movement + per-turn loop
+        inventory.py  — InventorySystem : pickup, drop, swap, equip
+        characters.py — CharacterSystem : party update + recruit
+
+    Hard/Soft split:
+        This file and all modules above are the "Hard Engine" — fully deterministic.
+        The AgentScope Narrative Council lives in framework/council.py.
     """
-    def __init__(self, director_agent=None):
+    def __init__(self, director_agent=None, model_config=None, lore_path=None):
         # print("Initializing Game Engine...")
         self.state = GameState()
         self.generator = WorldGenerator(self.state.map_size)
@@ -481,189 +317,50 @@ class ScarabOfRaGame:
         # print(f"World generated with {len(self.state.walls)} walls, {len(self.state.exits)} exits.")
         
         # Initialize the Narrative Council (The Agents)
-        self.council = NarrativeCouncil(self.state, director_agent)
+        self.council = ScarabCouncil(self.state, director_agent, model_config, lore_path)
         
-    def _update_survival_stats(self) -> str:
+        # Initialize the Rules Council
+        self.rules_council = RulesCouncil(model_config) if model_config else None
+        
+    def reset_game(self):
+        """Resets the game state for a new session."""
+        self.state = GameState()
+        self.generator = WorldGenerator(self.state.map_size)
+        
+        # Initialize the world
+        w, e, i, en, np = self.generator.generate_level()
+        self.state.walls = w
+        self.state.exits = e
+        self.state.ground_items = i
+        self.state.enemies = en
+        self.state.npcs = np
+        
+        # Update council reference
+        if self.council:
+            self.council.game_state = self.state
+        
+    # ---- Delegated to EchoSystem (src/game/echo.py) ----
+    # _record_echo(character, cause, pos)  — write LoreEntry + place corpse item
+    # _check_echoes(pos)                   — surface ghost messages into history
+
+    # ---- Delegated to MovementSystem (src/game/movement.py) ----
+    # move(direction)                      — full per-turn loop
+    # _handle_exit(pos)                    — win check / level transition
+    # _auto_pickup(pos)                    — Echo corpse loot + inventory slot
+
+    # ---- Delegated to CombatSystem (src/game/combat.py) ----
+    # _update_survival_stats()             — hunger/thirst/poison tick
+    # _process_enemies()                   — enemy move + attack
+    # _enemy_attack(enemy, player_pos)     — single enemy attack resolution
+    # _move_enemy(enemy, player_pos)       — Manhattan pathfinding step
+    # _dist(pos1, pos2)                    — Manhattan distance utility
+
+
+
+    async def process_action_async(self, action: str) -> str:
         """
-        Apply periodic survival ticks (Hunger/Thirst).
-        
-        Returns:
-            str: Narrative description of any suffering (e.g., "X is starving").
-        """
-        narrative = ""
-        for char in self.state.party:
-            # Decay (slowly) - every 5 turns
-            if self.state.turn_count % 5 == 0: 
-                char.food = max(0, char.food - 1)
-                char.drink = max(0, char.drink - 1)
-            
-            # Damage from starvation/dehydration
-            if char.food == 0 or char.drink == 0:
-                damage = 2
-                char.hp = max(0, char.hp - damage)
-                if char.hp <= 0:
-                     narrative += f" {char.name} collapses from exhaustion!"
-                     # TODO: Handle death (remove from party or game over)
-                elif self.state.turn_count % 10 == 0:
-                     narrative += f" {char.name} is starving!"
-        return narrative
-
-    def move(self, direction: str) -> str:
-        """
-        Attempt to move the player in a cardinal direction.
-        
-        Args:
-            direction (str): "north", "south", "east", "west".
-            
-        Returns:
-            str: Narrative result of the move action.
-        """
-        dx, dy = 0, 0
-        if direction == "north": dy = -1
-        elif direction == "south": dy = 1
-        elif direction == "east": dx = 1
-        elif direction == "west": dx = -1
-        else: return "Invalid direction"
-        
-        # Calculate proposed new position
-        new_x = self.state.player_pos[0] + dx
-        new_y = self.state.player_pos[1] + dy
-        new_pos = (new_x, new_y)
-        
-        # 1. Boundary Check
-        if not (0 <= new_x < self.state.map_size[0] and 0 <= new_y < self.state.map_size[1]):
-            return "You bump into the edge of the world."
-            
-        # 2. Collision Check (Walls)
-        if new_pos in self.state.walls:
-            return "You bump into a wall."
-
-        # 3. NPC Interaction (Block move, open dialog)
-        for npc in self.state.npcs:
-            if npc.pos == new_pos:
-                return f"NPC_INTERACT:{npc.name}" # Frontend should handle this signal
-                
-        # 4. Enemy Interaction (Combat/Block)
-        for enemy in self.state.enemies:
-            if enemy.pos == new_pos:
-                return f"The {enemy.name} blocks your path! Hissing..."
-
-        # 5. Apply Move
-        self.state.player_pos = new_pos
-        self.state.turn_count += 1
-        
-        narrative_extras = ""
-
-        # 6. Exit Check (Win/Next Level)
-        if new_pos in self.state.exits:
-            # Check for Win Condition (Golden Scarab)
-            has_scarab = False
-            for item in self.state.inventory:
-                if item and item.name == "Golden Scarab":
-                    has_scarab = True
-                    break
-            
-            if has_scarab:
-                return "VICTORY! You have escaped with the Golden Scarab of Ra!"
-            
-            # Generate new level
-            self.state.level += 1
-            w, e, i, en, np = self.generator.generate_level(self.state.level)
-            self.state.walls = w
-            self.state.exits = e
-            self.state.ground_items = i
-            self.state.enemies = en
-            self.state.npcs = np
-            self.state.player_pos = (0, 0) # Reset pos (or keep safe)
-            narrative_extras = f" You descend deeper into the tomb. (Level {self.state.level})"
-        
-        # 7. Item Pickup Check
-        if new_pos in self.state.ground_items:
-            item = self.state.ground_items.pop(new_pos)
-            # Find empty slot
-            picked = False
-            for idx in range(len(self.state.inventory)):
-                if self.state.inventory[idx] is None:
-                    self.state.inventory[idx] = item
-                    narrative_extras += f" You picked up {item.name}."
-                    picked = True
-                    break
-            if not picked:
-                narrative_extras += f" You found {item.name}, but your inventory is full."
-                self.state.ground_items[new_pos] = item # Put it back
-
-        # 8. Generate Narrative via Council
-        # Context: Who is leading? Just picking first member for now.
-        leader = self.state.party[0] if self.state.party else None
-        context = {
-            "character": leader,
-            "direction": direction,
-            "pos": self.state.player_pos
-        }
-        narrative = self.council.deliberate("move", context)
-        narrative += narrative_extras
-        
-        self.state.history.append(f"GM: {narrative}")
-        
-        # 9. Process Enemy Turns (AI)
-        self._process_enemies()
-        
-        # 10. Survival Stats
-        survival_msg = self._update_survival_stats()
-        if survival_msg:
-            narrative += survival_msg
-            self.state.history.append(f"SYSTEM: {survival_msg}")
-
-        return narrative
-
-    def _process_enemies(self):
-        """
-        Execute AI for all enemies.
-        Logic: Stalk player -> Move closer -> Attack if adjacent.
-        """
-        player_pos = self.state.player_pos
-        px, py = player_pos
-        
-        # Safe Zone Check (Top-left 3x3 is safe for spawn landing)
-        if px < 3 and py < 3: 
-            return
-
-        for enemy in self.state.enemies:
-            ex, ey = enemy.pos
-            
-            # Determine direction (Manhattan)
-            dx = 0
-            dy = 0
-            
-            if abs(px - ex) > abs(py - ey):
-                dx = 1 if px > ex else -1
-            else:
-                dy = 1 if py > ey else -1
-            
-            new_pos = (ex + dx, ey + dy)
-            
-            # Wall Collision Check
-            if new_pos not in self.state.walls:
-                enemy.pos = new_pos
-                
-            # Attack / Collision Check
-            # If enemy is adjacent or on top
-            if abs(px - enemy.pos[0]) <= 1 and abs(py - enemy.pos[1]) <= 1:
-                self.state.history.append(f"COMBAT: The {enemy.name} grabs you!")
-                self.state.player_pos = (0, 0) # Kickback
-                self.state.history.append(f"SYSTEM: You are dragged back to the entrance.")
-                break # Stop processing other enemies since player moved
-
-    def process_action(self, action: str) -> str:
-        """
-        Central entry point for player commands.
-        Parses raw text strings into game logic.
-        
-        Args:
-            action (str): Raw input (e.g. "move north").
-            
-        Returns:
-            str: Resulting narrative.
+        Async version of process_action for API usage.
+        Allows awaiting the Rules Council.
         """
         action = action.lower().strip()
         
@@ -672,77 +369,167 @@ class ScarabOfRaGame:
             direction = action.split(" ")[1]
             return self.move(direction)
         
-        # Spellcasting
+        # Spellcasting — same as sync path but with async RulesCouncil
         if action.startswith("cast "):
-            spell = action.replace("cast ", "").strip()
-            # Narrative Council for spell effects!
-            narrative = self.council.deliberate("cast", {"spell": spell, "character": self.state.party[0]})
-            self.state.history.append(f"GM: {narrative}")
-            return narrative
+            parts = action.replace("cast ", "").strip().split(" on ")
+            spell = parts[0].strip()
+            target_name = parts[1].strip() if len(parts) > 1 else None
+
+            # 1. Hard Engine: apply mechanical effects
+            mechanical_result = self.cast_spell(spell, target_name)
+
+            # 2. Rules Council Adjudication (Async, optional enrichment)
+            if hasattr(self, "rules_council") and self.rules_council:
+                nearby = []
+                for e in self.state.enemies:
+                    if hasattr(self, "_dist") and self._dist(self.state.player_pos, e.pos) < 5:
+                        nearby.append(vars(e))
+                context = {
+                    "caster": self.state.party[0].to_dict(),
+                    "environment": "dungeon_corridor",
+                    "nearby_enemies": nearby,
+                }
+                effects_dict = await self.rules_council.adjudicate_async(f"Cast {spell}", context)
+                effects = effects_dict if isinstance(effects_dict, dict) else {}
+                self.state.history.append(f"RULES: {effects.get('description', 'No additional ruling.')}")
+
+            # 3. Narrative Council for flavor
+            caster = self.state.party[0] if self.state.party else None
+            curse = self.state.get_curse_phase()
+            narrative = self.council.deliberate("cast", {
+                "spell": spell,
+                "character": caster,
+                "effects": mechanical_result,
+                "curse_phase": curse["phase"],
+                "curse_name": curse["name"],
+                "level_name": self.state.level_name,
+            })
+            combined = f"{mechanical_result} {narrative}"
+            self.state.history.append(f"GM: {combined}")
+            return combined
             
+        # Inventory pickup
+        if action in ["pickup", "get"]:
+            return self.pickup_item()
+            
+        return "Unknown action."
+
+    def process_action(self, action: str) -> str:
+        """
+        Central entry point for player commands.
+        Parses raw text strings into game logic.
+
+        Args:
+            action (str): Raw input (e.g. "move north").
+
+        Returns:
+            str: Resulting narrative.
+        """
+        action = action.lower().strip()
+
+        # Movement parsing
+        if action.startswith("move "):
+            direction = action.split(" ")[1]
+            return self.move(direction)
+
+        # Spellcasting — deterministic mechanics first, then narrative
+        if action.startswith("cast "):
+            parts = action.replace("cast ", "").strip().split(" on ")
+            spell = parts[0].strip()
+            target_name = parts[1].strip() if len(parts) > 1 else None
+
+            # 1. Hard Engine: apply mechanical effects
+            mechanical_result = self.cast_spell(spell, target_name)
+
+            # 2. Narrative Council for flavor
+            caster = self.state.party[0] if self.state.party else None
+            curse = self.state.get_curse_phase()
+            narrative = self.council.deliberate("cast", {
+                "spell": spell,
+                "character": caster,
+                "effects": mechanical_result,
+                "curse_phase": curse["phase"],
+                "curse_name": curse["name"],
+                "level_name": self.state.level_name,
+            })
+
+            # Combine mechanical + narrative
+            combined = f"{mechanical_result} {narrative}"
+            self.state.history.append(f"GM: {combined}")
+            return combined
+            
+        # Inventory pickup
+        if action in ["pickup", "get"]:
+            return self.pickup_item()
+
+        # Use consumable from inventory: "use 0" or "use antidote"
+        if action.startswith("use "):
+            return self._use_item(action.replace("use ", "").strip())
+
         # Fallback
         return "Unknown action."
 
-    def update_character(self, name: str, data: Dict[str, Any]) -> str:
-        """
-        Updates a character"s RPG data.
-        Often used by the "Writer"s Room" agent to inject generated backstory.
-        """
-        target = None
-        for c in self.state.party:
-            if c.name == name:
-                target = c
-                break
-        
+    def _use_item(self, identifier: str) -> str:
+        """Use a consumable item from inventory by slot index or name."""
+        item = None
+        slot_idx = None
+
+        # Try numeric slot first
+        try:
+            slot_idx = int(identifier)
+            if 0 <= slot_idx < len(self.state.inventory):
+                item = self.state.inventory[slot_idx]
+        except ValueError:
+            # Search by name
+            for idx, inv_item in enumerate(self.state.inventory):
+                if inv_item and identifier.lower() in inv_item.name.lower():
+                    item = inv_item
+                    slot_idx = idx
+                    break
+
+        if not item:
+            return f"No item found: {identifier}"
+        if item.type not in ("Consumable",):
+            return f"{item.name} cannot be consumed."
+
+        target = self.state.party[0] if self.state.party else None
         if not target:
-            return f"Character {name} not found."
-            
-        # Update fields if provided
-        if "age" in data and data["age"] is not None: target.age = int(data["age"])
-        if "sex" in data and data["sex"] is not None: target.sex = data["sex"]
-        if "alignment" in data and data["alignment"] is not None: target.alignment = data["alignment"]
-        if "appearance" in data and data["appearance"] is not None: target.appearance = data["appearance"]
-        if "backstory" in data and data["backstory"] is not None: target.backstory = data["backstory"]
-        if "personality" in data and data["personality"] is not None: 
-            if isinstance(data["personality"], str):
-                target.personality = [x.strip() for x in data["personality"].split(",")]
-            elif isinstance(data["personality"], list):
-                target.personality = data["personality"]
-            
-        return f"Updated records for {name}."
-    
-    def recruit_member(self, name: str, char_class: str) -> str:
-        """
-        Adds a new member to the party.
-        """
-        if len(self.state.party) >= 4:
-            return "Party is full (4/4)."
-            
-        c = None
-        # Basic stats based on class
-        if char_class.lower() == "fighter":
-            c = Character(name=name, char_class="Fighter", portrait="fighter.png", strength=14, hp=120, max_hp=120)
-        elif char_class.lower() == "rogue":
-            c = Character(name=name, char_class="Rogue", portrait="rogue.png", strength=10, melee=12, range_stat=12)
-        elif char_class.lower() == "mage":
-            c = Character(name=name, char_class="Mage", portrait="mage.png", strength=6, mana=100, max_mana=100)
-        else:
-            c = Character(name=name, char_class="Unknown", portrait="default.png")
-            
-        self.state.party.append(c)
-        
-        # Narrative Council deliberation
-        context = {"character": c}
-        narrative = self.council.deliberate("recruit", context)
-        
-        # We return the narrative so the API can log it
-        return narrative
+            return "No one alive to use items."
 
-    def swap_inventory(self, from_slot: int, to_slot: int):
-        """
-        Moves items within the shared inventory list.
-        """
-        inv = self.state.inventory
-        if 0 <= from_slot < len(inv) and 0 <= to_slot < len(inv):
-            inv[from_slot], inv[to_slot] = inv[to_slot], inv[from_slot]
+        result = f"You use {item.name}."
+        stats = item.stats or {}
 
+        if stats.get("hp"):
+            old_hp = target.hp
+            target.hp = min(target.max_hp, target.hp + stats["hp"])
+            result += f" {target.name} recovers {target.hp - old_hp} HP."
+        if stats.get("mana"):
+            old_mana = target.mana
+            target.mana = min(target.max_mana, target.mana + stats["mana"])
+            result += f" {target.name} recovers {target.mana - old_mana} mana."
+        if stats.get("food"):
+            target.food = min(100, target.food + stats["food"])
+            result += f" Hunger eased."
+        if stats.get("drink"):
+            target.drink = min(100, target.drink + stats["drink"])
+            result += f" Thirst quenched."
+        if stats.get("cure_poison"):
+            if "poisoned" in target.status_effects:
+                target.status_effects.remove("poisoned")
+                result += f" The poison recedes from {target.name}'s blood."
+            else:
+                result += " No poison to cure."
+
+        self.state.inventory[slot_idx] = None
+        self.state.history.append(f"ITEM: {result}")
+        return result
+
+    # ---- Delegated to InventorySystem (src/game/inventory.py) ----
+    # pickup_item()                               — pick up item at player tile
+    # drop_item(slot_index)                       — drop to ground (adjacent fallback)
+    # swap_inventory(from_slot, to_slot)          — rearrange inventory grid
+    # equip_item(char_name, slot_index, slot)     — equip to character slot
+
+    # ---- Delegated to CharacterSystem (src/game/characters.py) ----
+    # update_character(name, data)                — inject AI-generated identity
+    # recruit_member(name, char_class)            — add party member + narrate

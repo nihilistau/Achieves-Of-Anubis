@@ -23,6 +23,7 @@ from typing import Optional, List, Dict, Any
 from agentscope.agent import AgentBase
 from agentscope.message import Msg
 from agentscope.model import OpenAIChatModel
+from framework.ws_manager import ws_manager
 
 class DirectorAgent(AgentBase):
     """
@@ -114,8 +115,31 @@ If Tension is low (<30), focus on the eerie silence and dust.
         ]
         
         try:
-            res = self.model(messages)
-            content = res.text if hasattr(res, "text") else str(res)
+            # Tell the frontend a stream is starting
+            await ws_manager.broadcast({
+                "type": "stream_start"
+            })
+            
+            from framework.lmstudio_client import LMStudioClient
+            client = LMStudioClient({
+                "base_url": self.model.client_kwargs.get("base_url", None),
+            } if hasattr(self.model, "client_kwargs") else None)
+            
+            full_content = ""
+            async for chunk in client.chat_stream(messages):
+                full_content += chunk
+                # Push the token to the frontend instantly
+                await ws_manager.broadcast({
+                    "type": "stream_token",
+                    "text": chunk
+                })
+
+            # Tell the frontend the stream is complete
+            await ws_manager.broadcast({
+                "type": "stream_end"
+            })
+            
+            content = full_content
         except Exception as e:
             content = f"The shadows deepen. (Director offline: {e})"
             

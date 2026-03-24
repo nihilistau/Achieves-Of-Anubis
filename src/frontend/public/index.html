@@ -1,291 +1,1062 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scarab of Ra - Agentic Canvas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
     <style>
-        :root { --bg: #0d0d0d; --panel-bg: #141414; --border: #333; --text: #0f0; --accent: #ff0; --highlight: #00ffcc; }
-        body { font-family: "Segoe UI", "Consolas", monospace; background: #000; color: var(--text); display: flex; height: 100vh; margin: 0; overflow: hidden; }
-        
+        :root {
+            --bg: hsl(240, 5%, 8%);
+            --panel-bg: hsl(240, 5%, 12%);
+            --border: hsl(240, 10%, 25%);
+            --text: hsl(150, 100%, 66%);
+            --accent: hsl(45, 100%, 60%);
+            --highlight: hsl(180, 100%, 50%);
+            --danger: hsl(0, 80%, 60%);
+            --torch-glow: radial-gradient(circle at center, rgba(255, 150, 50, 0.15) 0%, rgba(0, 0, 0, 0.9) 100%);
+        }
+
+        body {
+            font-family: 'Share Tech Mono', "Consolas", monospace;
+            background: #000;
+            color: var(--text);
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
         /* Layout */
-        #sidebar-left { width: 300px; border-right: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; padding: 10px; overflow-y: auto; }
-        #main-area { flex: 1; display: flex; flex-direction: column; padding: 15px; background: radial-gradient(circle at center, #111 0%, #000 100%); position: relative; }
-        #sidebar-right { width: 340px; border-left: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; padding: 10px; overflow-y: auto; }
+        #sidebar-left {
+            width: 300px;
+            border-right: 1px solid var(--border);
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        #main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+            position: relative;
+        }
+
+        #sidebar-right {
+            width: 340px;
+            border-left: 1px solid var(--border);
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        /* Nav Panel (Bottom Left) */
+        #nav-panel {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+
+        #status-panel {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 0.8em;
+            color: #888;
+        }
 
         /* Components */
-        .panel { border: 1px solid var(--border); margin-bottom: 15px; background: var(--panel-bg); padding: 10px; border-radius: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        .panel-header { font-weight: 600; border-bottom: 1px solid #333; margin-bottom: 10px; padding-bottom: 6px; color: #eee; text-transform: uppercase; font-size: 0.8em; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: center; }
-        
-        button { background: #222; color: #ccc; border: 1px solid #444; padding: 8px 16px; cursor: pointer; border-radius: 4px; transition: all 0.2s; font-size: 0.9em; }
-        button:hover { background: #333; border-color: var(--highlight); color: #fff; }
-        button:active { transform: translateY(1px); }
-        
-        input[type="text"], select, textarea { background: #0a0a0a; color: #fff; border: 1px solid #444; padding: 8px; width: 100%; box-sizing: border-box; font-family: monospace; border-radius: 4px; }
-        input[type="text"]:focus, textarea:focus { border-color: var(--highlight); outline: none; }
+        .panel {
+            border: 1px solid var(--border);
+            margin-bottom: 15px;
+            background: var(--panel-bg);
+            padding: 10px;
+            border-radius: 6px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-header {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            color: #fff;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        button {
+            background: #222;
+            color: #ccc;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--highlight);
+            color: #fff;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            border: 1px solid var(--border);
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            font-family: 'Share Tech Mono', monospace;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: var(--highlight);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+            outline: none;
+        }
 
         /* Game Grid */
-        #game-container { flex: 2; display: flex; justify-content: center; align-items: center; background: #000; border: 1px solid var(--border); position: relative; overflow: hidden; box-shadow: inset 0 0 50px #000; border-radius: 4px; }
-        #game-grid { position: relative; transition: transform 0.3s ease; }
-        .grid-cell { width: 40px; height: 40px; position: absolute; display: flex; justify-content: center; align-items: center; font-size: 24px; }
-        .wall { background: #222; border: 1px solid #333; box-shadow: inset 0 0 15px #000; }
-        .player { color: var(--accent); text-shadow: 0 0 10px var(--accent); z-index: 10; font-size: 32px; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .enemy { color: #ff3333; text-shadow: 0 0 10px #aa0000; z-index: 5; font-size: 28px; transition: all 0.5s ease; }
-        .npc { color: #33ff33; text-shadow: 0 0 10px #00aa00; z-index: 5; font-size: 28px; cursor: pointer; }
-        .exit { color: #cc00ff; z-index: 1; font-size: 24px; opacity: 0.7; }
-        
+        #game-container {
+            flex: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #040404;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: inset 0 0 80px rgba(0, 0, 0, 1);
+        }
+
+        #game-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--torch-glow);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        #game-grid {
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .grid-cell {
+            width: 40px;
+            height: 40px;
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+        }
+
+        .wall {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+            border-radius: 4px;
+        }
+
+        .player {
+            color: var(--accent);
+            text-shadow: 0 0 15px var(--accent);
+            z-index: 10;
+            font-size: 32px;
+            transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+            animation: pulse-glow 2s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            from {
+                text-shadow: 0 0 10px var(--accent);
+                transform: scale(1);
+            }
+
+            to {
+                text-shadow: 0 0 20px var(--accent);
+                transform: scale(1.1);
+            }
+        }
+
+        .enemy {
+            color: var(--danger);
+            text-shadow: 0 0 12px var(--danger);
+            z-index: 5;
+            font-size: 28px;
+            transition: all 0.3s ease;
+            animation: float-enemy 3s infinite ease-in-out;
+        }
+
+        @keyframes float-enemy {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .npc {
+            color: var(--highlight);
+            text-shadow: 0 0 10px var(--highlight);
+            z-index: 5;
+            font-size: 28px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .npc:hover {
+            transform: scale(1.2);
+            text-shadow: 0 0 20px var(--highlight);
+        }
+
+        .exit {
+            color: #cc00ff;
+            z-index: 1;
+            font-size: 24px;
+            opacity: 0.8;
+            animation: exit-spin 4s linear infinite;
+        }
+
+        @keyframes exit-spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
         /* Logs */
-        #log-panel { flex: 1; overflow-y: auto; font-size: 0.95em; line-height: 1.5; color: #aaa; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; max-height: 250px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 4px; }
-        .log-entry { margin-bottom: 6px; padding-left: 8px; border-left: 3px solid transparent; animation: fadeIn 0.3s; }
-        .log-gm { border-left-color: #aaddff; color: #ccddff; text-shadow: 0 0 5px rgba(100,150,255,0.2); }
-        .log-sys { border-left-color: #444; color: #777; font-style: italic; font-size: 0.9em; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateX(-5px); } to { opacity: 1; transform: translateX(0); } }
+        #log-panel {
+            flex: 1;
+            overflow-y: auto;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #ccc;
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            margin-top: 10px;
+            max-height: 250px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 6px 10px;
+            border-left: 3px solid transparent;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 0 4px 4px 0;
+            animation: fadeIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .log-gm {
+            border-left-color: #aaddff;
+            color: #ccddff;
+            background: rgba(100, 150, 255, 0.05);
+            font-weight: 500;
+        }
+
+        .log-sys {
+            border-left-color: var(--border);
+            color: #888;
+            font-style: italic;
+            font-size: 0.9em;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
 
         /* Party Panel */
-        .char-card { display: flex; background: #1a1a1a; margin-bottom: 10px; padding: 8px; border: 1px solid #333; border-radius: 4px; transition: border-color 0.2s; }
-        .char-card:hover { border-color: #555; }
-        .char-portrait { width: 54px; height: 54px; background: #000; border: 1px solid #444; margin-right: 10px; display: flex; align-items: center; justify-content: center; font-size: 28px; position: relative; cursor: pointer; border-radius: 2px; }
-        .char-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.85em; }
-        .char-name { font-weight: bold; color: #fff; font-size: 1em; }
-        .stat-bar { height: 6px; background: #222; margin-top: 3px; width: 100%; position: relative; border-radius: 3px; overflow: hidden; }
-        .stat-fill { height: 100%; position: absolute; top: 0; left: 0; transition: width 0.5s ease; }
-        .hp-fill { background: linear-gradient(90deg, #aa0000, #ff4444); }
-        .mana-fill { background: linear-gradient(90deg, #0000aa, #4444ff); }
-        .food-fill { background: linear-gradient(90deg, #aa5500, #ffaa00); }
-        .drink-fill { background: linear-gradient(90deg, #0055aa, #00aaff); }
+        .char-card {
+            display: flex;
+            background: #1a1a1a;
+            margin-bottom: 10px;
+            padding: 8px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            transition: border-color 0.2s;
+        }
+
+        .char-card:hover {
+            border-color: #555;
+        }
+
+        .char-portrait {
+            width: 54px;
+            height: 54px;
+            background: #000;
+            border: 1px solid #444;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            position: relative;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+
+        .char-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 0.85em;
+        }
+
+        .char-name {
+            font-weight: bold;
+            color: #fff;
+            font-size: 1em;
+        }
+
+        .stat-bar {
+            height: 6px;
+            background: #222;
+            margin-top: 3px;
+            width: 100%;
+            position: relative;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: width 0.5s ease;
+        }
+
+        .hp-fill {
+            background: linear-gradient(90deg, #aa0000, #ff4444);
+        }
+
+        .mana-fill {
+            background: linear-gradient(90deg, #0000aa, #4444ff);
+        }
+
+        .food-fill {
+            background: linear-gradient(90deg, #aa5500, #ffaa00);
+        }
+
+        .drink-fill {
+            background: linear-gradient(90deg, #0055aa, #00aaff);
+        }
 
         /* Inventory & Drag Drop */
-        #inv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-        .inv-slot { width: 100%; padding-bottom: 100%; background: #1a1a1a; border: 1px solid #333; position: relative; cursor: pointer; border-radius: 3px; transition: all 0.2s; }
-        .inv-slot:hover { border-color: #666; background: #222; }
-        .inv-slot.drag-over { border-color: var(--highlight); background: #1a2a2a; }
-        .inv-item { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; user-select: none; cursor: grab; }
-        .inv-item:active { cursor: grabbing; }
+        #inv-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .inv-slot {
+            width: 100%;
+            padding-bottom: 100%;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            position: relative;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+
+        .inv-slot:hover {
+            border-color: #666;
+            background: #222;
+        }
+
+        .inv-slot.drag-over {
+            border-color: var(--highlight);
+            background: #1a2a2a;
+        }
+
+        .inv-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            user-select: none;
+            cursor: grab;
+        }
+
+        .inv-item:active {
+            cursor: grabbing;
+        }
 
         /* Input Area & Toolbar */
-        #input-container { margin-top: 15px; position: relative; }
-        #toolbar { display: flex; gap: 10px; margin-bottom: 8px; }
-        .tool-icon { width: 32px; height: 32px; background: #222; border: 1px solid #444; border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; transition: all 0.2s; }
-        .tool-icon:hover { background: #333; border-color: var(--highlight); color: #fff; }
-        .cooldown-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); border-radius: 4px; display: none; align-items: center; justify-content: center; font-size: 10px; color: #fff; }
-        
-        #cmd-input { height: 50px; font-size: 1.1em; padding-left: 12px; border: 1px solid #555; background: #111; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
-        .input-hints { font-size: 0.8em; color: #666; margin-top: 4px; display: flex; justify-content: space-between; }
+        #input-container {
+            margin-top: 15px;
+            position: relative;
+        }
+
+        #toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .tool-icon {
+            width: 32px;
+            height: 32px;
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .tool-icon:hover {
+            background: #333;
+            border-color: var(--highlight);
+            color: #fff;
+        }
+
+        .cooldown-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 4px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #fff;
+        }
+
+        #cmd-input {
+            height: 50px;
+            font-size: 1.1em;
+            padding-left: 12px;
+            border: 1px solid #555;
+            background: #111;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-hints {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Character Modal */
+        #char-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 15, 15, 0.98);
+            border: 1px solid var(--border);
+            padding: 20px;
+            z-index: 250;
+            display: none;
+            width: 450px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+            border-radius: 8px;
+            color: #ccc;
+        }
+
+        #char-modal-header {
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .equip-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .equip-slot {
+            background: #111;
+            border: 1px dashed #444;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .equip-slot.drag-over {
+            border-color: var(--highlight);
+            background: rgba(0, 255, 204, 0.1);
+        }
+
+        /* Speech Bubble */
+        .speech-bubble {
+            position: absolute;
+            background: #fff;
+            color: #000;
+            border-radius: .4em;
+            padding: 8px 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            max-width: 200px;
+            pointer-events: none;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, fadeOut 0.5s ease-in 4.5s forwards;
+            opacity: 0;
+            transform-origin: bottom center;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border: 10px solid transparent;
+            border-top-color: #fff;
+            border-bottom: 0;
+            border-left: 0;
+            margin-left: -5px;
+            margin-bottom: -10px;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px) scale(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+        }
 
         /* Item Details Modal */
-        #item-modal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15,15,15,0.98); border: 1px solid #555; padding: 20px; z-index: 200; display: none; width: 300px; box-shadow: 0 0 30px rgba(0,0,0,0.8); border-radius: 6px; }
-        #item-modal h3 { margin-top: 0; color: var(--highlight); border-bottom: 1px solid #333; padding-bottom: 8px; }
-        .item-stat { display: flex; justify-content: space-between; margin-bottom: 5px; color: #aaa; font-size: 0.9em; }
+        #item-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 15, 15, 0.98);
+            border: 1px solid #555;
+            padding: 20px;
+            z-index: 200;
+            display: none;
+            width: 300px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            border-radius: 6px;
+        }
+
+        #item-modal h3 {
+            margin-top: 0;
+            color: var(--highlight);
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+        }
+
+        .item-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: #aaa;
+            font-size: 0.9em;
+        }
 
         /* NPC Shop Modal */
-        #npc-modal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 500px; background: #111; border: 2px solid var(--accent); box-shadow: 0 0 50px rgba(0,0,0,0.9); z-index: 300; display: none; padding: 0; display: flex; flex-direction: column; }
-        .npc-header { background: var(--accent); color: #000; padding: 10px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-        .npc-body { display: flex; height: 300px; }
-        .npc-portrait-area { width: 150px; background: #000; border-right: 1px solid #333; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .npc-portrait-img { width: 100px; height: 100px; background: #222; margin-bottom: 10px; font-size: 60px; display: flex; align-items: center; justify-content: center; }
-        .npc-content { flex: 1; display: flex; flex-direction: column; background: #1a1a1a; }
-        .npc-dialogue { padding: 15px; border-bottom: 1px solid #333; height: 80px; overflow-y: auto; color: #ddd; font-style: italic; font-family: "Times New Roman", serif; font-size: 1.1em; }
-        .npc-options { flex: 1; padding: 10px; overflow-y: auto; }
-        .npc-opt-btn { display: block; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: #aaa; padding: 8px; margin-bottom: 2px; cursor: pointer; }
-        .npc-opt-btn:hover, .npc-opt-btn.active { border-color: var(--accent); color: #fff; background: rgba(255,255,0,0.1); }
-        .npc-shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 10px; display: none; }
-        .shop-item { border: 1px solid #444; padding: 5px; text-align: center; cursor: pointer; }
-        .shop-item:hover { border-color: var(--highlight); background: #222; }
+        #npc-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            background: #111;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+            z-index: 300;
+            display: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .npc-header {
+            background: var(--accent);
+            color: #000;
+            padding: 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .npc-body {
+            display: flex;
+            height: 300px;
+        }
+
+        .npc-portrait-area {
+            width: 150px;
+            background: #000;
+            border-right: 1px solid #333;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .npc-portrait-img {
+            width: 100px;
+            height: 100px;
+            background: #222;
+            margin-bottom: 10px;
+            font-size: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .npc-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #1a1a1a;
+        }
+
+        .npc-dialogue {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            height: 80px;
+            overflow-y: auto;
+            color: #ddd;
+            font-style: italic;
+            font-family: "Times New Roman", serif;
+            font-size: 1.1em;
+        }
+
+        .npc-options {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .npc-opt-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 1px solid transparent;
+            color: #aaa;
+            padding: 8px;
+            margin-bottom: 2px;
+            cursor: pointer;
+        }
+
+        .npc-opt-btn:hover,
+        .npc-opt-btn.active {
+            border-color: var(--accent);
+            color: #fff;
+            background: rgba(255, 255, 0, 0.1);
+        }
+
+        .npc-shop-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            padding: 10px;
+            display: none;
+        }
+
+        .shop-item {
+            border: 1px solid #444;
+            padding: 5px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .shop-item:hover {
+            border-color: var(--highlight);
+            background: #222;
+        }
 
         /* Writer's Room */
-        #writers-room { background: rgba(10,10,10,0.98); border: 1px solid var(--accent); box-shadow: 0 0 50px rgba(0,0,0,0.9); }
+        #writers-room {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2000;
+            width: 600px;
+            max-width: 90vw;
+            background: rgba(10, 10, 10, 0.98);
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .wr-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            color: #888;
+            font-size: 0.8em;
+        }
     </style>
 </head>
+
 <body>
 
-<!-- LEFT SIDEBAR: SYSTEM & CONTROLS -->
-<div id="sidebar-left">
-    <div class="panel">
-        <div class="panel-header">System Uplink</div>
-        <div class="agent-status"><span>GameMaster</span> <span class="status-dot online"></span></div>
-        <div class="agent-status"><span>Director</span> <span class="status-dot online"></span></div>
-        <div class="agent-status"><span>Lore Database</span> <span class="status-dot online"></span></div>
-        <div class="agent-status"><span>Beast (LLM)</span> <span id="beast-status" class="status-dot error"></span></div>
-        <div class="agent-status" style="margin-top:5px; border-top:1px solid #333; padding-top:5px;">
-            <label style="font-size:0.9em; cursor:pointer;"><input type="checkbox" id="toggle-voice"> Auto-TTS (Voice)</label>
+    <!-- LEFT SIDEBAR: SYSTEM & CONTROLS -->
+    <div id="sidebar-left">
+        <div class="panel">
+            <div class="panel-header">System Uplink</div>
+            <div class="agent-status"><span>GameMaster</span> <span class="status-dot online"></span></div>
+            <div class="agent-status"><span>Director</span> <span class="status-dot online"></span></div>
+            <div class="agent-status"><span>Lore Database</span> <span class="status-dot online"></span></div>
+            <div class="agent-status"><span>Beast (LLM)</span> <span id="beast-status" class="status-dot error"></span>
+            </div>
+            <div class="agent-status" style="margin-top:5px; border-top:1px solid #333; padding-top:5px;">
+                <label style="font-size:0.9em; cursor:pointer;"><input type="checkbox" id="toggle-voice"> Auto-TTS
+                    (Voice)</label>
+            </div>
+            <div style="margin-top: 8px; display: flex; gap: 5px;">
+                <button onclick="togglePause()" id="btn-pause" style="flex:1;">Pause</button>
+                <button onclick="saveGame()" style="flex:1;">Save</button>
+                <button onclick="loadGame()" style="flex:1;">Load</button>
+            </div>
+            <div style="margin-top: 5px;">
+                <button onclick="resetGame()" style="width:100%; border-color: #f44; color: #f44;">Reset Game</button>
+            </div>
+            <div style="margin-top: 5px;">
+                <button onclick="window.open('/writers_room.html', '_blank')"
+                    style="width:100%; border-color: var(--accent); color: var(--accent);">Writer's Room</button>
+                <button onclick="window.open('/admin.html', '_blank')"
+                    style="width:100%; border-color: #00ffcc; color: #00ffcc; margin-top: 5px;">Admin Panel</button>
+            </div>
         </div>
-        <div style="margin-top: 8px; display: flex; gap: 5px;">
-            <button onclick="saveGame()" style="flex:1;">Save</button>
-            <button onclick="loadGame()" style="flex:1;">Load</button>
+
+        <div class="panel">
+            <div class="panel-header">Visualizer</div>
+            <input type="text" id="img-prompt" placeholder="Describe artifact..." style="margin-bottom: 5px;">
+            <button onclick="generateImage()" style="width: 100%;">Generate</button>
+            <div id="img-result" style="font-size: 0.8em; margin-top: 5px; color: #888;"></div>
         </div>
-    </div>
-    
-    <div class="panel">
-        <div class="panel-header">Visualizer</div>
-        <input type="text" id="img-prompt" placeholder="Describe artifact..." style="margin-bottom: 5px;">
-        <button onclick="generateImage()" style="width: 100%;">Generate</button>
-        <div id="img-result" style="font-size: 0.8em; margin-top: 5px; color: #888;"></div>
+
+        <div class="panel">
+            <div class="panel-header">Manual Override</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; text-align: center;">
+                <div></div><button onclick="cmd('north')">▲</button>
+                <div></div>
+                <button onclick="cmd('west')">◀</button><button onclick="cmd('look')">👁</button><button
+                    onclick="cmd('east')">▶</button>
+                <div></div><button onclick="cmd('south')">▼</button>
+                <div></div>
+            </div>
+        </div>
+
+        <!-- STATUS PANEL (Above Links) -->
+        <div id="status-panel">
+            <div>COUNCIL: <span style="color:var(--highlight)">Active</span></div>
+            <div>WRITERS: <span style="color:var(--accent)">Idle</span></div>
+            <div>TASKS: <span style="color:#aaa">0 Pending</span></div>
+        </div>
+
+        <!-- NAV PANEL (Bottom Left) -->
+        <div id="nav-panel">
+            <button onclick="window.open('/admin.html', '_blank')" style="border-color: #00ffcc; color: #00ffcc;">Admin
+                Panel</button>
+            <button onclick="window.open('/writers_room.html', '_blank')"
+                style="border-color: var(--accent); color: var(--accent);">Writer's Room</button>
+            <button onclick="window.open('/mobile.html', '_blank')"
+                style="grid-column: span 2; border-color: var(--highlight); color: var(--highlight); margin-bottom: 5px;">Field
+                Terminal (Mobile View)</button>
+            <button onclick="window.open('/docs.html', '_blank')"
+                style="grid-column: span 2; border-color: #888; color: #ccc;">Documentation</button>
+        </div>
     </div>
 
-    <div class="panel">
-        <div class="panel-header">Manual Override</div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; text-align: center;">
-            <div></div><button onclick="cmd('north')">▲</button><div></div>
-            <button onclick="cmd('west')">◀</button><button onclick="cmd('look')">👁</button><button onclick="cmd('east')">▶</button>
-            <div></div><button onclick="cmd('south')">▼</button><div></div>
-        </div>
-    </div>
-</div>
+    <!-- MAIN AREA: CANVAS & LOGS -->
+    <div id="main-area">
+        <div id="game-container">
+            <div id="game-grid">
+                <!-- Rendered via JS -->
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #444;">
+                    Awaiting Telemetry...</div>
+            </div>
+            <div style="position: absolute; bottom: 5px; left: 5px; font-size: 0.8em; color: #666;">GRID: 10x10</div>
 
-<!-- MAIN AREA: CANVAS & LOGS -->
-<div id="main-area">
-    <div id="game-container">
-        <div id="game-grid">
-            <!-- Rendered via JS -->
-            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #444;">Awaiting Telemetry...</div>
+
         </div>
-        <div style="position: absolute; bottom: 5px; left: 5px; font-size: 0.8em; color: #666;">GRID: 10x10</div>
-        
-        <!-- WRITERS ROOM OVERLAY -->
-        <div id="writers-room">
-            <h2 style="color: var(--accent); margin-top: 0;">Writer's Room: <span id="wr-name"></span></h2>
-            <div class="wr-grid">
-                <div>
-                    <div class="form-group"><label>Class</label><input type="text" id="wr-class" readonly></div>
-                    <div class="form-group"><label>Age</label><input type="number" id="wr-age"></div>
-                    <div class="form-group"><label>Sex</label><input type="text" id="wr-sex"></div>
-                    <div class="form-group"><label>Alignment</label>
-                        <select id="wr-alignment">
-                            <option value="Lawful Good">Lawful Good</option>
-                            <option value="Neutral Good">Neutral Good</option>
-                            <option value="Chaotic Good">Chaotic Good</option>
-                            <option value="Lawful Neutral">Lawful Neutral</option>
-                            <option value="True Neutral">True Neutral</option>
-                            <option value="Chaotic Neutral">Chaotic Neutral</option>
-                            <option value="Lawful Evil">Lawful Evil</option>
-                            <option value="Neutral Evil">Neutral Evil</option>
-                            <option value="Chaotic Evil">Chaotic Evil</option>
-                        </select>
+
+        <div id="item-modal">
+            <h3 id="item-modal-name">Item Name</h3>
+            <p id="item-modal-desc" style="color: #ccc; font-style: italic; margin-bottom: 10px;"></p>
+            <div id="item-modal-stats"></div>
+            <button onclick="document.getElementById('item-modal').style.display='none'"
+                style="width:100%; margin-top:10px;">Close</button>
+        </div>
+
+        <!-- NPC MODAL -->
+        <div id="npc-modal" style="display:none;">
+            <div class="npc-header"><span id="npc-name">Merchant</span> <span style="font-size:0.8em">GOLD: <span
+                        id="player-gold">0</span></span></div>
+            <div class="npc-body">
+                <div class="npc-portrait-area">
+                    <div class="npc-portrait-img" id="npc-icon">🧙‍♂️</div>
+                    <div style="font-size:0.8em; color:#888; text-align:center;">Level 5<br>Merchant</div>
+                </div>
+                <div class="npc-content">
+                    <div class="npc-dialogue" id="npc-text">"Welcome, traveler. Looking for something special?"</div>
+                    <div class="npc-options" id="npc-opts">
+                        <!-- Options populated by JS -->
+                    </div>
+                    <div class="npc-shop-grid" id="npc-shop">
+                        <!-- Shop items -->
                     </div>
                 </div>
+            </div>
+            <div style="padding: 5px; text-align: right; background: #000; border-top: 1px solid #333;">
+                <small style="color:#666; margin-right: 10px;">[↑/↓] Select &nbsp; [ENTER] Confirm</small>
+                <button onclick="closeNPC()">Leave</button>
+            </div>
+        </div>
+
+        <!-- CHARACTER DETAILS MODAL -->
+        <div id="char-modal">
+            <div id="char-modal-header">
+                <div id="char-modal-portrait"
+                    style="width: 64px; height: 64px; background: #000; border: 1px solid #444; display:flex; align-items:center; justify-content:center; font-size: 32px;">
+                </div>
                 <div>
-                    <div class="form-group"><label>Personality (comma separated)</label><input type="text" id="wr-personality"></div>
-                    <div class="form-group"><label>Appearance</label><textarea id="wr-appearance"></textarea></div>
-                    <div class="form-group"><label>Backstory</label><textarea id="wr-backstory" style="height: 100px;"></textarea></div>
+                    <h2 id="char-modal-name" style="margin:0; color:var(--text); text-transform:uppercase;">Name</h2>
+                    <div id="char-modal-class" style="color:var(--highlight); font-size: 0.9em; letter-spacing: 1px;">
+                        Class</div>
+                </div>
+                <button onclick="document.getElementById('char-modal').style.display='none'"
+                    style="margin-left:auto;">X</button>
+            </div>
+
+            <div style="display:flex; gap: 20px;">
+                <div style="flex: 1;">
+                    <h4 style="margin-top:0; border-bottom: 1px solid #333; padding-bottom:5px;">STATS</h4>
+                    <div id="char-modal-stats" style="font-size:0.9em; line-height: 1.6;"></div>
+                </div>
+                <div style="flex: 1;">
+                    <h4 style="margin-top:0; border-bottom: 1px solid #333; padding-bottom:5px;">EQUIPMENT</h4>
+                    <div class="equip-grid">
+                        <div class="equip-slot" id="slot-head" data-slot="head">Head:<br><span
+                                style="color:#777">Empty</span></div>
+                        <div class="equip-slot" id="slot-body" data-slot="body">Body:<br><span
+                                style="color:#777">Empty</span></div>
+                        <div class="equip-slot" id="slot-main_hand" data-slot="main_hand">Main:<br><span
+                                style="color:#777">Empty</span></div>
+                        <div class="equip-slot" id="slot-off_hand" data-slot="off_hand">Off:<br><span
+                                style="color:#777">Empty</span></div>
+                        <div class="equip-slot" id="slot-accessory" data-slot="accessory" style="grid-column: span 2;">
+                            Acc:<br><span style="color:#777">Empty</span></div>
+                    </div>
                 </div>
             </div>
-            <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
-                <button onclick="closeWritersRoom()" style="background: transparent;">Cancel</button>
-                <button onclick="saveCharacterDetails()" style="background: var(--accent); color: #000;">Save Details</button>
+            <div style="margin-top:15px; text-align:right;">
+                <button onclick="openWritersRoom(document.getElementById('char-modal-name').innerText)"
+                    style="background:var(--bg); border-color:#666; font-size: 0.8em;">Edit Backstory (Writer's
+                    Room)</button>
             </div>
         </div>
-    </div>
-    
-    <div id="item-modal">
-        <h3 id="item-modal-name">Item Name</h3>
-        <p id="item-modal-desc" style="color: #ccc; font-style: italic; margin-bottom: 10px;"></p>
-        <div id="item-modal-stats"></div>
-        <button onclick="document.getElementById('item-modal').style.display='none'" style="width:100%; margin-top:10px;">Close</button>
-    </div>
-    
-    <!-- NPC MODAL -->
-    <div id="npc-modal" style="display:none;">
-        <div class="npc-header"><span id="npc-name">Merchant</span> <span style="font-size:0.8em">GOLD: <span id="player-gold">0</span></span></div>
-        <div class="npc-body">
-            <div class="npc-portrait-area">
-                <div class="npc-portrait-img" id="npc-icon">🧙‍♂️</div>
-                <div style="font-size:0.8em; color:#888; text-align:center;">Level 5<br>Merchant</div>
-            </div>
-            <div class="npc-content">
-                <div class="npc-dialogue" id="npc-text">"Welcome, traveler. Looking for something special?"</div>
-                <div class="npc-options" id="npc-opts">
-                    <!-- Options populated by JS -->
+
+        <div id="log-panel">
+            <div class="log-entry log-sys">System initialized.</div>
+        </div>
+
+        <div id="input-container">
+            <div id="toolbar">
+                <div class="tool-icon" onclick="cmd('cast fireball')" title="Fireball (Mana: 10)">🔥<div
+                        class="cooldown-overlay"></div>
                 </div>
-                <div class="npc-shop-grid" id="npc-shop">
-                    <!-- Shop items -->
+                <div class="tool-icon" onclick="cmd('cast heal')" title="Heal (Mana: 8)">❤️<div
+                        class="cooldown-overlay"></div>
                 </div>
+                <div class="tool-icon" onclick="cmd('cast shield')" title="Shield (Mana: 15)">🛡️<div
+                        class="cooldown-overlay"></div>
+                </div>
+                <div class="tool-icon" onclick="cmd('inventory')" title="Quick Inventory">🎒</div>
+                <div class="tool-icon" onclick="cmd('look')" title="Look">👁</div>
+                <div class="tool-icon" onclick="cmd('rest')" title="Rest">💤</div>
+                <div class="tool-icon" onclick="window.open('/control.html', '_blank')" title="Command Control Center"
+                    style="margin-left:auto; border-color: var(--accent); color: var(--accent);">⚙️</div>
+            </div>
+            <input type="text" id="cmd-input" placeholder="Enter command... (Try /help)"
+                onkeydown="if(event.key==='Enter') sendCmd()">
+            <div class="input-hints">
+                <span>Type <b>/help</b> for commands</span>
+                <button onclick="sendCmd()" style="padding: 2px 8px; font-size: 0.8em;">SEND</button>
             </div>
         </div>
-        <div style="padding: 5px; text-align: right; background: #000; border-top: 1px solid #333;">
-            <small style="color:#666; margin-right: 10px;">[↑/↓] Select &nbsp; [ENTER] Confirm</small>
-            <button onclick="closeNPC()">Leave</button>
-        </div>
-    </div>
-    
-    <div id="log-panel">
-        <div class="log-entry log-sys">System initialized.</div>
-    </div>
-    
-    <div id="input-container">
-        <div id="toolbar">
-            <div class="tool-icon" onclick="cmd('cast fireball')" title="Fireball (Mana: 10)">🔥<div class="cooldown-overlay"></div></div>
-            <div class="tool-icon" onclick="cmd('cast heal')" title="Heal (Mana: 8)">❤️<div class="cooldown-overlay"></div></div>
-            <div class="tool-icon" onclick="cmd('cast shield')" title="Shield (Mana: 15)">🛡️<div class="cooldown-overlay"></div></div>
-            <div class="tool-icon" onclick="cmd('inventory')" title="Quick Inventory">🎒</div>
-            <div class="tool-icon" onclick="cmd('look')" title="Look">👁</div>
-            <div class="tool-icon" onclick="cmd('rest')" title="Rest">💤</div>
-            <div class="tool-icon" onclick="window.open('/control.html', '_blank')" title="Command Control Center" style="margin-left:auto; border-color: var(--accent); color: var(--accent);">⚙️</div>
-        </div>
-        <input type="text" id="cmd-input" placeholder="Enter command... (Try /help)" onkeydown="if(event.key==='Enter') sendCmd()">
-        <div class="input-hints">
-            <span>Type <b>/help</b> for commands</span>
-            <button onclick="sendCmd()" style="padding: 2px 8px; font-size: 0.8em;">SEND</button>
-        </div>
-    </div>
-</div>
-
-<!-- RIGHT SIDEBAR: PARTY & INV -->
-<div id="sidebar-right">
-    <div class="panel">
-        <div class="panel-header">Party Status <button style="font-size: 0.7em; padding: 2px 6px;" onclick="toggleCharGen()">+</button></div>
-        <div id="party-list">
-            <!-- Party Members Rendered Here -->
-        </div>
-    </div>
-    
-    <div class="panel" id="char-gen-panel" style="display:none; border-color: #666;">
-        <div class="panel-header">Recruit Member</div>
-        <input type="text" id="new-name" placeholder="Name" style="margin-bottom: 4px;">
-        <select id="new-class" style="margin-bottom: 4px;">
-            <option value="Fighter">Fighter</option>
-            <option value="Rogue">Rogue</option>
-            <option value="Mage">Mage</option>
-        </select>
-        <button onclick="createCharacter()" style="width: 100%;">Recruit</button>
     </div>
 
-    <div class="panel">
-        <div class="panel-header">Shared Inventory</div>
-        <div id="inv-grid">
-            <!-- Inventory Slots -->
+    <!-- RIGHT SIDEBAR: PARTY & INV -->
+    <div id="sidebar-right">
+        <div class="panel">
+            <div class="panel-header">Party Status <button style="font-size: 0.7em; padding: 2px 6px;"
+                    onclick="toggleCharGen()">+</button></div>
+            <div id="party-list">
+                <!-- Party Members Rendered Here -->
+            </div>
+        </div>
+
+        <div class="panel" id="char-gen-panel" style="display:none; border-color: #666;">
+            <div class="panel-header">Recruit Member</div>
+            <input type="text" id="new-name" placeholder="Name" style="margin-bottom: 4px;">
+            <select id="new-class" style="margin-bottom: 4px;">
+                <option value="Fighter">Fighter</option>
+                <option value="Rogue">Rogue</option>
+                <option value="Mage">Mage</option>
+            </select>
+            <button onclick="createCharacter()" style="width: 100%;">Recruit</button>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">Shared Inventory</div>
+            <div id="inv-grid">
+                <!-- Inventory Slots -->
+            </div>
         </div>
     </div>
-</div>
 
-<script>
-    const API_BASE = window.location.origin + "/api";
-    let lastLogLen = 0;
-    let globalState = {};
+    <script>
+        const API_BASE = window.location.origin + "/api";
+        let lastLogLen = 0;
+        let globalState = {};
 
-    // --- RENDERERS ---
-    
-    function renderParty(party) {
-        const container = document.getElementById('party-list');
-        container.innerHTML = "";
-        
-        party.forEach(char => {
-            const hpPct = (char.stats.hp / char.stats.max_hp) * 100;
-            const mpPct = (char.stats.mana / char.stats.max_mana) * 100;
-            const fdPct = char.stats.food || 100; // Default 100 if undefined
-            const drPct = char.stats.drink || 100;
+        // --- RENDERERS ---
 
-            // Status Icon Logic
-            let statusIcon = "";
-            if (hpPct < 30) statusIcon = '🩸'; // Hurting bad
-            else if (char.status.includes('poisoned')) statusIcon = '🤢';
-            
-            const div = document.createElement('div');
-            div.className = 'char-card';
-            div.innerHTML = `
-                <div class="char-portrait" onclick="openWritersRoom('${char.name}')" title="Edit in Writer's Room">
+        function renderParty(party) {
+            const container = document.getElementById('party-list');
+            container.innerHTML = "";
+
+            party.forEach(char => {
+                const hpPct = (char.stats.hp / char.stats.max_hp) * 100;
+                const mpPct = (char.stats.mana / char.stats.max_mana) * 100;
+                const fdPct = char.stats.food || 100; // Default 100 if undefined
+                const drPct = char.stats.drink || 100;
+
+                // Status Icon Logic
+                let statusIcon = "";
+                if (hpPct < 30) statusIcon = '🩸'; // Hurting bad
+                else if (char.status.includes('poisoned')) statusIcon = '🤢';
+
+                const div = document.createElement('div');
+                div.className = 'char-card';
+                div.dataset.name = char.name; // Hook for speech bubbles
+                // Attach total character object as data for the click handler
+                div.onclick = () => openCharModal(char);
+                div.style.cursor = 'pointer';
+                div.innerHTML = `
+                <div class="char-portrait">
                     <img src="${char.portrait}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc1MCcgaGVpZ2h0PSc1MCc+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0nIzMzMycvPjx0ZXh0IHg9JzUwJScgeT0nNTAlJyBkeT0nLjNlbScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nIzY2Nic+PzwvdGV4dD48L3N2Zz4='";" style="width:100%; height:100%; object-fit:cover; opacity:0.8;">
                     <div class="status-icon">${statusIcon}</div>
-                    <div style="position:absolute; top:0; right:0; background:#000; color:#fff; font-size:10px; padding:1px;">✎</div>
+                    <div style="position:absolute; top:0; right:0; background:#000; color:#fff; font-size:10px; padding:1px;">👁</div>
                 </div>
                 <div class="char-info">
                     <div style="display:flex; justify-content:space-between;">
@@ -303,543 +1074,843 @@
                     <div style="color:#666; margin-top:2px;">STR: ${char.stats.strength} | LCK: ${char.stats.luck || 10}</div>
                 </div>
             `;
-            container.appendChild(div);
-        });
-    }
-
-    function renderMap(state) {
-        const grid = document.getElementById('game-grid');
-        grid.innerHTML = ""; // Clear
-        
-        const w = state.map_size[0];
-        const h = state.map_size[1];
-        const cellSize = 40;
-        
-        grid.style.width = (w * cellSize) + 'px';
-        grid.style.height = (h * cellSize) + 'px';
-        
-        // Render Walls
-        if (state.walls) {
-            state.walls.forEach(pos => {
-                const el = document.createElement('div');
-                el.className = 'grid-cell wall';
-                el.style.left = (pos[0] * cellSize) + 'px';
-                el.style.top = (pos[1] * cellSize) + 'px';
-                el.innerText = '#';
-                grid.appendChild(el);
-            });
-        }
-        
-        // Render Exits
-        if (state.exits) {
-            state.exits.forEach(pos => {
-                const el = document.createElement('div');
-                el.className = 'grid-cell exit';
-                el.style.left = (pos[0] * cellSize) + 'px';
-                el.style.top = (pos[1] * cellSize) + 'px';
-                el.innerText = '🚪';
-                grid.appendChild(el);
+                container.appendChild(div);
             });
         }
 
-        // Render Enemies
-        if (state.enemies) {
-            state.enemies.forEach(e => {
-                const el = document.createElement('div');
-                el.className = 'grid-cell enemy';
-                el.style.left = (e.pos[0] * cellSize) + 'px';
-                el.style.top = (e.pos[1] * cellSize) + 'px';
-                el.innerText = '🧟'; // Mummy
-                el.title = e.name + " (HP: " + e.hp + ")";
-                grid.appendChild(el);
-            });
-        }
+        function renderMap(state) {
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = ""; // Clear
 
-        // Render NPCs
-        if (state.npcs) {
-            state.npcs.forEach(n => {
-                const el = document.createElement('div');
-                el.className = 'grid-cell npc';
-                el.style.left = (n.pos[0] * cellSize) + 'px';
-                el.style.top = (n.pos[1] * cellSize) + 'px';
-                el.innerText = n.icon || '🧙‍♂️'; 
-                el.title = n.name;
-                el.onclick = () => {
-                    console.log("Opening NPC", n);
-                    openNPC(n);
-                };
-                grid.appendChild(el);
-            });
-        }
-        
-        // Render Player
-        const p = document.createElement('div');
-        p.className = 'grid-cell player';
-        p.style.left = (state.pos[0] * cellSize) + 'px';
-        p.style.top = (state.pos[1] * cellSize) + 'px';
-        p.innerText = '@';
-        grid.appendChild(p);
-    }
-    
-    function renderInventory(inv) {
-        const grid = document.getElementById('inv-grid');
-        grid.innerHTML = ""; // Clear
-        
-        // Fill up to 25 slots
-        const slots = 25;
-        for (let i = 0; i < slots; i++) {
-            const div = document.createElement('div');
-            div.className = 'inv-slot';
-            div.dataset.slot = i;
-            
-            // Drag Drop
-            div.ondragover = (e) => { e.preventDefault(); div.classList.add('drag-over'); };
-            div.ondragleave = () => div.classList.remove('drag-over');
-            div.ondrop = (e) => handleDrop(e, i);
-            
-            if (inv && i < inv.length) {
-                const item = inv[i];
-                div.innerHTML = `<div class="inv-item" draggable="true" ondragstart="handleDragStart(event, ${i})">${item.icon}</div>`;
-                div.title = item.name + " (" + item.type + ")";
-                div.onclick = () => showItemDetails(item);
+            const w = state.map_size[0];
+            const h = state.map_size[1];
+            const cellSize = 40;
+
+            grid.style.width = (w * cellSize) + 'px';
+            grid.style.height = (h * cellSize) + 'px';
+
+            // Render Walls
+            if (state.walls) {
+                state.walls.forEach(pos => {
+                    const el = document.createElement('div');
+                    el.className = 'grid-cell wall';
+                    el.style.left = (pos[0] * cellSize) + 'px';
+                    el.style.top = (pos[1] * cellSize) + 'px';
+                    el.innerText = '#';
+                    grid.appendChild(el);
+                });
             }
-            grid.appendChild(div);
-        }
-    }
-    
-    // --- DRAG DROP LOGIC ---
-    let draggedSlot = null;
 
-    function handleDragStart(e, index) {
-        draggedSlot = index;
-        e.dataTransfer.setData("text/plain", index);
-        e.dataTransfer.effectAllowed = "move";
-    }
-
-    function handleDrop(e, targetSlot) {
-        e.preventDefault();
-        document.querySelectorAll('.inv-slot').forEach(el => el.classList.remove('drag-over'));
-        
-        if (draggedSlot === null || draggedSlot === targetSlot) return;
-        
-        // Send swap command to backend
-        fetch(API_BASE + "/game/inventory/swap", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ from_slot: draggedSlot, to_slot: targetSlot })
-        }).then(refreshState);
-        
-        draggedSlot = null;
-    }
-    
-    // --- ITEM DETAILS ---
-    function showItemDetails(item) {
-        const modal = document.getElementById('item-modal');
-        document.getElementById('item-modal-name').innerText = item.name;
-        document.getElementById('item-modal-desc').innerText = item.description || "No description.";
-        
-        const statsDiv = document.getElementById('item-modal-stats');
-        statsDiv.innerHTML = "";
-        if (item.stats) {
-            for (const [key, val] of Object.entries(item.stats)) {
-                const row = document.createElement('div');
-                row.className = 'item-stat';
-                row.innerHTML = `<span>${key}</span><span>${val}</span>`;
-                statsDiv.appendChild(row);
+            // Render Exits
+            if (state.exits) {
+                state.exits.forEach(pos => {
+                    const el = document.createElement('div');
+                    el.className = 'grid-cell exit';
+                    el.style.left = (pos[0] * cellSize) + 'px';
+                    el.style.top = (pos[1] * cellSize) + 'px';
+                    el.innerText = '🚪';
+                    grid.appendChild(el);
+                });
             }
-        }
-        
-        modal.style.display = "block";
-    }
-    
-    function renderLog(history) {
-        if (!history || history.length <= lastLogLen) return;
-        
-        const panel = document.getElementById('log-panel');
-        const newItems = history.slice(lastLogLen);
-        
-        newItems.forEach(txt => {
-            const div = document.createElement('div');
-            div.className = 'log-entry';
-            if (txt.startsWith('GM:')) {
-                div.className += ' log-gm';
-                const content = txt.replace('GM:', "").trim();
-                div.innerText = content;
-                // Only speak the latest one if it's new (simple logic: check if last item)
-                if (newItems.indexOf(txt) === newItems.length - 1) {
-                     // Debounce or check timestamp? For now just speak.
-                     speakText(content);
+
+            // Render Ground Items
+            if (state.ground_items) {
+                for (const [coordStr, itemData] of Object.entries(state.ground_items)) {
+                    // Coord str is formatted as "(x, y)" from Python tuple JSON
+                    const coords = coordStr.replace(/[()]/g, '').split(',');
+                    if (coords.length === 2) {
+                        const x = parseInt(coords[0].trim());
+                        const y = parseInt(coords[1].trim());
+                        const el = document.createElement('div');
+                        el.className = 'grid-cell item';
+                        el.style.left = (x * cellSize) + 'px';
+                        el.style.top = (y * cellSize) + 'px';
+                        el.innerText = itemData.icon || '📦';
+                        el.title = itemData.name;
+                        grid.appendChild(el);
+                    }
                 }
-            } else {
-                div.className += ' log-sys';
-                div.innerText = txt;
             }
-            panel.appendChild(div);
-        });
-        
-        panel.scrollTop = panel.scrollHeight;
-        lastLogLen = history.length;
-    }
 
-    async function refreshState() {
-        try {
-            const res = await fetch(API_BASE + "/game/state");
-            const state = await res.json();
-            globalState = state;
-            
-            renderMap(state);
-            renderLog(state.history);
-            if(state.party) renderParty(state.party);
-            if(state.inventory) renderInventory(state.inventory);
-            
-        } catch (e) {
-            console.error("Poll failed", e);
-        }
-    }
+            // Render Enemies
+            if (state.enemies) {
+                state.enemies.forEach(e => {
+                    const el = document.createElement('div');
+                    el.className = 'grid-cell enemy';
+                    el.style.left = (e.pos[0] * cellSize) + 'px';
+                    el.style.top = (e.pos[1] * cellSize) + 'px';
+                    el.innerText = '🧟'; // Mummy
+                    el.title = e.name + " (HP: " + e.hp + ")";
+                    grid.appendChild(el);
+                });
+            }
 
-    // --- NPC INTERACTION ---
-    
-    let currentNPC = null;
-    let npcOptions = [];
-    let npcCursor = 0;
-    
-    function openNPC(npc) {
-        currentNPC = npc;
-        document.getElementById('npc-modal').style.display = 'flex';
-        document.getElementById('npc-name').innerText = npc.name;
-        document.getElementById('npc-icon').innerText = npc.icon;
-        document.getElementById('player-gold').innerText = globalState.gold || 0;
-        
-        // Reset View
-        document.getElementById('npc-shop').style.display = 'none';
-        document.getElementById('npc-opts').style.display = 'block';
-        
-        npcOptions = [
-            { text: "Talk", action: () => showNPCDialog(getRandomLine(npc)) },
-            { text: "Trade", action: () => openShop(npc) },
-            { text: "Ask about Mummy", action: () => showNPCDialog("The guardian... it never sleeps.") },
-            { text: "Leave", action: closeNPC }
-        ];
-        npcCursor = 0;
-        renderNPCOptions();
-        
-        // Add Key Listener
-        document.addEventListener('keydown', handleNPCInput);
-    }
-    
-    function closeNPC() {
-        document.getElementById('npc-modal').style.display = 'none';
-        currentNPC = null;
-        document.removeEventListener('keydown', handleNPCInput);
-    }
-    
-    function handleNPCInput(e) {
-        if (e.key === "ArrowUp") {
-            npcCursor = (npcCursor - 1 + npcOptions.length) % npcOptions.length;
-            renderNPCOptions();
-        } else if (e.key === "ArrowDown") {
-            npcCursor = (npcCursor + 1) % npcOptions.length;
-            renderNPCOptions();
-        } else if (e.key === "Enter") {
-            npcOptions[npcCursor].action();
-        } else if (e.key === "Escape") {
-            closeNPC();
+            // Render NPCs
+            if (state.npcs) {
+                state.npcs.forEach(n => {
+                    const el = document.createElement('div');
+                    el.className = 'grid-cell npc';
+                    el.style.left = (n.pos[0] * cellSize) + 'px';
+                    el.style.top = (n.pos[1] * cellSize) + 'px';
+                    el.innerText = n.icon || '🧙‍♂️';
+                    el.title = n.name;
+                    el.onclick = () => {
+                        console.log("Opening NPC", n);
+                        openNPC(n);
+                    };
+                    grid.appendChild(el);
+                });
+            }
+
+            // Render Player
+            const p = document.createElement('div');
+            p.className = 'grid-cell player';
+            p.style.left = (state.pos[0] * cellSize) + 'px';
+            p.style.top = (state.pos[1] * cellSize) + 'px';
+            p.innerText = '@';
+            grid.appendChild(p);
         }
-    }
-    
-    function renderNPCOptions() {
-        const container = document.getElementById('npc-opts');
-        container.innerHTML = "";
-        npcOptions.forEach((opt, idx) => {
-            const div = document.createElement('div');
-            div.className = 'npc-opt-btn' + (idx === npcCursor ? ' active' : '');
-            div.innerText = opt.text;
-            div.onclick = () => {
-                npcCursor = idx;
-                opt.action();
-                renderNPCOptions();
-            };
-            div.onmouseover = () => { npcCursor = idx; renderNPCOptions(); }; // Mouse support
-            container.appendChild(div);
-        });
-    }
-    
-    async function speakText(text) {
-        if (!document.getElementById('toggle-voice').checked) return;
-        
-        try {
-            console.log("Speaking:", text);
-            await fetch(API_BASE + "/tools/tts", {
+
+        function renderInventory(inv) {
+            const grid = document.getElementById('inv-grid');
+            grid.innerHTML = ""; // Clear
+
+            // Fill up to 25 slots
+            const slots = 25;
+            for (let i = 0; i < slots; i++) {
+                const div = document.createElement('div');
+                div.className = 'inv-slot';
+                div.dataset.slot = i;
+
+                // Drag Drop
+                div.ondragover = (e) => { e.preventDefault(); div.classList.add('drag-over'); };
+                div.ondragleave = () => div.classList.remove('drag-over');
+                div.ondrop = (e) => handleDrop(e, i);
+
+                if (inv && i < inv.length) {
+                    const item = inv[i];
+                    if (item) {
+                        const icon = item.icon || '📦';
+                        div.innerHTML = `<div class="inv-item" draggable="true" ondragstart="handleDragStart(event, ${i})">${icon}</div>`;
+                        div.title = item.name + " (" + item.type + ")";
+                        div.onclick = () => showItemDetails(item);
+                    }
+                }
+                grid.appendChild(div);
+            }
+        }
+
+        // --- DRAG DROP LOGIC ---
+        let draggedSlot = null;
+
+        function handleDragStart(e, index) {
+            draggedSlot = index;
+            e.dataTransfer.setData("text/plain", index);
+            e.dataTransfer.effectAllowed = "move";
+        }
+
+        function handleDrop(e, targetSlot) {
+            e.preventDefault();
+            document.querySelectorAll('.inv-slot').forEach(el => el.classList.remove('drag-over'));
+
+            if (draggedSlot === null || draggedSlot === targetSlot) return;
+
+            // Send swap command to backend
+            fetch(API_BASE + "/game/inventory/swap", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ text: text })
-            });
-        } catch (e) {
-            console.error("TTS Failed", e);
-        }
-    }
+                body: JSON.stringify({ from_slot: draggedSlot, to_slot: targetSlot })
+            }).then(refreshState);
 
-    function showNPCDialog(text) {
-        const dialogBox = document.getElementById('npc-text');
-        dialogBox.innerText = `"${text}"`;
-        speakText(text);
-    }
-    
-    function getRandomLine(npc) {
-        // Mock lines for now
-        const lines = ["Business is slow...", "Watch your step.", "Gold opens many doors.", "Are you lost?"];
-        return lines[Math.floor(Math.random() * lines.length)];
-    }
-    
-    function openShop(npc) {
-        // Placeholder for shop logic
-        showNPCDialog("Take a look at my wares.");
-        document.getElementById('npc-opts').style.display = 'none';
-        document.getElementById('npc-shop').style.display = 'grid';
-        
-        // Render Shop Grid
-        const shop = document.getElementById('npc-shop');
-        shop.innerHTML = "";
-        
-        // Mock items
-        const items = [
-            { name: "Health Potion", icon: "🧪", cost: 20 },
-            { name: "Mana Crystal", icon: "💎", cost: 30 },
-            { name: "Torch", icon: "🔥", cost: 10 }
-        ];
-        
-        items.forEach(item => {
-            const div = document.createElement('div');
-            div.className = 'shop-item';
-            div.innerHTML = `<div style="font-size:24px;">${item.icon}</div><div>${item.name}</div><div style="color:yellow;">${item.cost}g</div>`;
-            div.onclick = () => buyItem(item);
-            shop.appendChild(div);
+            draggedSlot = null;
+        }
+
+        // Setup drop area on map grid to drop items
+        document.addEventListener('DOMContentLoaded', () => {
+            const gameGrid = document.getElementById('game-container');
+            if (gameGrid) {
+                gameGrid.ondragover = (e) => { e.preventDefault(); gameGrid.style.boxShadow = "inset 0 0 80px rgba(0, 255, 204, 0.5)"; };
+                gameGrid.ondragleave = () => { gameGrid.style.boxShadow = "inset 0 0 80px rgba(0,0,0,1)"; };
+                gameGrid.ondrop = (e) => {
+                    e.preventDefault();
+                    gameGrid.style.boxShadow = "inset 0 0 80px rgba(0,0,0,1)";
+                    if (draggedSlot !== null) {
+                        fetch(API_BASE + "/game/inventory/drop", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ slot_index: draggedSlot })
+                        }).then(refreshState);
+                        draggedSlot = null;
+                    }
+                };
+            }
         });
-        
-        // Add "Back" option
-        const backBtn = document.createElement('div');
-        backBtn.className = 'shop-item';
-        backBtn.innerText = "BACK";
-        backBtn.onclick = () => {
+
+        function openCharModal(char) {
+            document.getElementById('char-modal').style.display = 'block';
+            document.getElementById('char-modal-name').innerText = char.name;
+            document.getElementById('char-modal-class').innerText = char.class;
+
+            // Stats
+            const statsHtml = `
+                <div>HP: <span style="color:#ff4444">${char.stats.hp}/${char.stats.max_hp}</span></div>
+                <div>MP: <span style="color:#4444ff">${char.stats.mana}/${char.stats.max_mana}</span></div>
+                <div>STR: <span style="color:var(--accent)">${char.stats.strength}</span></div>
+                <div>MAG: <span style="color:var(--highlight)">${char.stats.magic}</span></div>
+                <div>LUK: <span style="color:var(--highlight)">${char.stats.luck}</span></div>
+            `;
+            document.getElementById('char-modal-stats').innerHTML = statsHtml;
+
+            // Equipment Slots Binding
+            const slots = ['head', 'body', 'main_hand', 'off_hand', 'accessory'];
+            slots.forEach(s => {
+                const el = document.getElementById('slot-' + s);
+                const equippedItem = char.equipment ? char.equipment[s] : null;
+
+                let displayHtml = s.replace('_', ' ').toUpperCase() + ":<br>";
+                if (equippedItem) {
+                    displayHtml += `<span style="color:var(--accent)">${equippedItem.icon} ${equippedItem.name}</span>`;
+                } else {
+                    displayHtml += `<span style="color:#777">Empty</span>`;
+                }
+                el.innerHTML = displayHtml;
+
+                // Bind equipment drop logic
+                el.ondragover = (e) => { e.preventDefault(); el.classList.add('drag-over'); };
+                el.ondragleave = () => { el.classList.remove('drag-over'); };
+                el.ondrop = (e) => {
+                    e.preventDefault();
+                    el.classList.remove('drag-over');
+                    if (draggedSlot !== null) {
+                        fetch(API_BASE + "/game/inventory/equip", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                character_name: char.name,
+                                slot_index: parseInt(draggedSlot),
+                                equip_slot: s
+                            })
+                        }).then(() => {
+                            refreshState();
+                            document.getElementById('char-modal').style.display = 'none'; // Close to refresh visually
+                        });
+                        draggedSlot = null;
+                    }
+                };
+            });
+        }
+
+        // --- ITEM DETAILS ---
+        function showItemDetails(item) {
+            const modal = document.getElementById('item-modal');
+            document.getElementById('item-modal-name').innerText = item.name;
+            document.getElementById('item-modal-desc').innerText = item.description || "No description.";
+
+            const statsDiv = document.getElementById('item-modal-stats');
+            statsDiv.innerHTML = "";
+            if (item.stats) {
+                for (const [key, val] of Object.entries(item.stats)) {
+                    const row = document.createElement('div');
+                    row.className = 'item-stat';
+                    row.innerHTML = `<span>${key}</span><span>${val}</span>`;
+                    statsDiv.appendChild(row);
+                }
+            }
+
+            modal.style.display = "block";
+        }
+
+        function renderLog(history) {
+            if (!history || history.length <= lastLogLen) return;
+
+            const panel = document.getElementById('log-panel');
+            const newItems = history.slice(lastLogLen);
+
+            let didTakeDamage = false;
+
+            newItems.forEach(txt => {
+                const div = document.createElement('div');
+                div.className = 'log-entry';
+                if (txt.startsWith('GM:')) {
+                    div.className += ' log-gm';
+                    const content = txt.replace('GM:', "").trim();
+                    div.innerText = content;
+                    // Only speak the latest one if it's new (simple logic: check if last item)
+                    if (newItems.indexOf(txt) === newItems.length - 1) {
+                        // Debounce or check timestamp? For now just speak.
+                        speakText(content);
+                    }
+                } else {
+                    div.className += ' log-sys';
+                    div.innerText = txt;
+                }
+                panel.appendChild(div);
+
+                if (txt.includes("COMBAT:") || txt.includes("damage!")) {
+                    didTakeDamage = true;
+                }
+            });
+
+            if (didTakeDamage) {
+                const hud = document.getElementById('main-content');
+                if (hud) {
+                    hud.style.boxShadow = "inset 0 0 50px rgba(255, 0, 0, 0.5)";
+                    setTimeout(() => hud.style.boxShadow = "none", 200);
+                }
+            }
+
+            panel.scrollTop = panel.scrollHeight;
+            lastLogLen = history.length;
+        }
+
+        async function refreshState() {
+            try {
+                const res = await fetch(API_BASE + "/game/state");
+                const state = await res.json();
+                globalState = state;
+
+                // Update Pause UI
+                const pauseBtn = document.getElementById('btn-pause');
+                if (pauseBtn) {
+                    pauseBtn.innerText = state.status === "PAUSED" ? "Resume" : "Pause";
+                    pauseBtn.style.backgroundColor = state.status === "PAUSED" ? "#ce9178" : "";
+                    pauseBtn.style.color = state.status === "PAUSED" ? "#000" : "";
+                }
+
+                const overlay = document.getElementById('pause-overlay');
+                if (overlay) {
+                    overlay.style.display = state.status === "PAUSED" ? 'flex' : 'none';
+                }
+
+                renderMap(state);
+                renderLog(state.history);
+                if (state.party) renderParty(state.party);
+                if (state.inventory) renderInventory(state.inventory);
+
+            } catch (e) {
+                console.error("Poll failed", e);
+            }
+        }
+
+        // --- NPC INTERACTION ---
+
+        let currentNPC = null;
+        let npcOptions = [];
+        let npcCursor = 0;
+
+        function openNPC(npc) {
+            currentNPC = npc;
+            document.getElementById('npc-modal').style.display = 'flex';
+            document.getElementById('npc-name').innerText = npc.name;
+            document.getElementById('npc-icon').innerText = npc.icon;
+            document.getElementById('player-gold').innerText = globalState.gold || 0;
+
+            // Reset View
             document.getElementById('npc-shop').style.display = 'none';
             document.getElementById('npc-opts').style.display = 'block';
-        };
-        shop.appendChild(backBtn);
-    }
-    
-    async function buyItem(item) {
-        try {
-            const res = await fetch(API_BASE + "/game/buy", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ item_name: item.name, cost: item.cost, icon: item.icon })
+
+            npcOptions = [
+                { text: "Talk", action: () => showNPCDialog(getRandomLine(npc)) },
+                { text: "Trade", action: () => openShop(npc) },
+                { text: "Ask about Mummy", action: () => showNPCDialog("The guardian... it never sleeps.") },
+                { text: "Leave", action: closeNPC }
+            ];
+            npcCursor = 0;
+            renderNPCOptions();
+
+            // Add Key Listener
+            document.addEventListener('keydown', handleNPCInput);
+        }
+
+        function closeNPC() {
+            document.getElementById('npc-modal').style.display = 'none';
+            currentNPC = null;
+            document.removeEventListener('keydown', handleNPCInput);
+        }
+
+        function handleNPCInput(e) {
+            if (e.key === "ArrowUp") {
+                npcCursor = (npcCursor - 1 + npcOptions.length) % npcOptions.length;
+                renderNPCOptions();
+            } else if (e.key === "ArrowDown") {
+                npcCursor = (npcCursor + 1) % npcOptions.length;
+                renderNPCOptions();
+            } else if (e.key === "Enter") {
+                npcOptions[npcCursor].action();
+            } else if (e.key === "Escape") {
+                closeNPC();
+            }
+        }
+
+        function renderNPCOptions() {
+            const container = document.getElementById('npc-opts');
+            container.innerHTML = "";
+            npcOptions.forEach((opt, idx) => {
+                const div = document.createElement('div');
+                div.className = 'npc-opt-btn' + (idx === npcCursor ? ' active' : '');
+                div.innerText = opt.text;
+                div.onclick = () => {
+                    npcCursor = idx;
+                    opt.action();
+                    renderNPCOptions();
+                };
+                div.onmouseover = () => { npcCursor = idx; renderNPCOptions(); }; // Mouse support
+                container.appendChild(div);
             });
-            
-            if (!res.ok) {
-                const err = await res.json();
-                showNPCDialog(err.detail);
+        }
+
+        async function speakText(text) {
+            if (!document.getElementById('toggle-voice').checked) return;
+
+            try {
+                console.log("Speaking:", text);
+                await fetch(API_BASE + "/tools/tts", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text: text })
+                });
+            } catch (e) {
+                console.error("TTS Failed", e);
+            }
+        }
+
+        function showNPCDialog(text) {
+            const dialogBox = document.getElementById('npc-text');
+            dialogBox.innerText = `"${text}"`;
+            speakText(text);
+        }
+
+        function getRandomLine(npc) {
+            // Mock lines for now
+            const lines = ["Business is slow...", "Watch your step.", "Gold opens many doors.", "Are you lost?"];
+            return lines[Math.floor(Math.random() * lines.length)];
+        }
+
+        function openShop(npc) {
+            // Placeholder for shop logic
+            showNPCDialog("Take a look at my wares.");
+            document.getElementById('npc-opts').style.display = 'none';
+            document.getElementById('npc-shop').style.display = 'grid';
+
+            // Render Shop Grid
+            const shop = document.getElementById('npc-shop');
+            shop.innerHTML = "";
+
+            // Mock items
+            const items = [
+                { name: "Health Potion", icon: "🧪", cost: 20 },
+                { name: "Mana Crystal", icon: "💎", cost: 30 },
+                { name: "Torch", icon: "🔥", cost: 10 }
+            ];
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'shop-item';
+                div.innerHTML = `<div style="font-size:24px;">${item.icon}</div><div>${item.name}</div><div style="color:yellow;">${item.cost}g</div>`;
+                div.onclick = () => buyItem(item);
+                shop.appendChild(div);
+            });
+
+            // Add "Back" option
+            const backBtn = document.createElement('div');
+            backBtn.className = 'shop-item';
+            backBtn.innerText = "BACK";
+            backBtn.onclick = () => {
+                document.getElementById('npc-shop').style.display = 'none';
+                document.getElementById('npc-opts').style.display = 'block';
+            };
+            shop.appendChild(backBtn);
+        }
+
+        async function buyItem(item) {
+            try {
+                const res = await fetch(API_BASE + "/game/buy", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ item_name: item.name, cost: item.cost, icon: item.icon })
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    showNPCDialog(err.detail);
+                    return;
+                }
+
+                const data = await res.json();
+                showNPCDialog("A fine choice!");
+                refreshState(); // Sync state (gold/inventory)
+
+            } catch (e) {
+                console.error(e);
+                showNPCDialog("Transaction failed.");
+            }
+        }
+
+
+
+        // --- ACTIONS ---
+
+        /**
+         * Send a game action over WebSocket if connected, else fall back to HTTP POST.
+         */
+        function sendViaWS(action) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'action', action: action }));
+            } else {
+                // HTTP fallback
+                fetch(API_BASE + "/game/action", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: action })
+                }).then(refreshState);
+            }
+        }
+
+        function cmd(action) {
+            // Client-side commands
+            if (action.startsWith("/help") || action === "help") {
+                const helpText = [
+                    "COMMANDS:",
+                    "- move [north|south|east|west] : Move party",
+                    "- pickup / get : Pick up an item on the ground",
+                    "- cast [spell] : Cast a spell (fireball, heal, shield)",
+                    "- look : Inspect surroundings",
+                    "- recruit [name] [class] : Add member",
+                    "- /help : Show this menu"
+                ];
+                const panel = document.getElementById('log-panel');
+                helpText.forEach(t => {
+                    const div = document.createElement('div');
+                    div.className = 'log-entry log-sys';
+                    div.innerText = t;
+                    panel.appendChild(div);
+                });
+                panel.scrollTop = panel.scrollHeight;
                 return;
             }
-            
-            const data = await res.json();
-            showNPCDialog("A fine choice!");
-            refreshState(); // Sync state (gold/inventory)
-            
-        } catch (e) {
-            console.error(e);
-            showNPCDialog("Transaction failed.");
-        }
-    }
 
-    // --- WRITERS ROOM ---
-    
-    function openWritersRoom(name) {
-        const char = globalState.party.find(c => c.name === name);
-        if (!char) return;
-        
-        document.getElementById('wr-name').innerText = char.name;
-        document.getElementById('wr-class').value = char.class;
-        
-        // Load Identity
-        const id = char.identity || {};
-        document.getElementById('wr-age').value = id.age || 25;
-        document.getElementById('wr-sex').value = id.sex || "Unknown";
-        document.getElementById('wr-alignment').value = id.alignment || "Neutral";
-        document.getElementById('wr-appearance').value = id.appearance || "";
-        document.getElementById('wr-backstory').value = id.backstory || "";
-        document.getElementById('wr-personality').value = (id.personality || []).join(", ");
-        
-        document.getElementById('writers-room').style.display = 'block';
-    }
-    
-    function closeWritersRoom() {
-        document.getElementById('writers-room').style.display = 'none';
-    }
-    
-    async function saveCharacterDetails() {
-        const name = document.getElementById('wr-name').innerText;
-        
-        const payload = {
-            name: name,
-            age: parseInt(document.getElementById('wr-age').value),
-            sex: document.getElementById('wr-sex').value,
-            alignment: document.getElementById('wr-alignment').value,
-            appearance: document.getElementById('wr-appearance').value,
-            backstory: document.getElementById('wr-backstory').value,
-            personality: document.getElementById('wr-personality').value
-        };
-        
-        try {
-            const res = await fetch(API_BASE + "/game/character/update", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            alert(data.message);
-            closeWritersRoom();
-            refreshState();
-        } catch (e) {
-            console.error(e);
-            alert("Save failed");
-        }
-    }
+            if (action === "move north") action = "north";
+            if (["north", "south", "east", "west"].includes(action)) action = "move " + action;
+            if (action === "get") action = "pickup";
 
-    // --- ACTIONS ---
+            // Cooldown Visuals for spells
+            if (action.startsWith("cast ")) {
+                const spell = action.split(" ")[1];
+                triggerCooldown(spell);
+            }
 
-    function cmd(action) {
-        // Client-side commands
-        if (action.startsWith("/help") || action === "help") {
-            const helpText = [
-                "COMMANDS:",
-                "- move [north|south|east|west] : Move party",
-                "- cast [spell] : Cast a spell (fireball, heal, shield)",
-                "- look : Inspect surroundings",
-                "- recruit [name] [class] : Add member",
-                "- /help : Show this menu"
-            ];
-            const panel = document.getElementById('log-panel');
-            helpText.forEach(t => {
-                const div = document.createElement('div');
-                div.className = 'log-entry log-sys';
-                div.innerText = t;
-                panel.appendChild(div);
-            });
-            panel.scrollTop = panel.scrollHeight;
-            return;
+            // All game actions now go via WebSocket (with HTTP fallback)
+            sendViaWS(action);
         }
 
-        if (action === "move north") action = "north";
-        if (["north", "south", "east", "west"].includes(action)) action = "move " + action;
-        
-        // Cooldown Visuals for spells
-        if (action.startsWith("cast ")) {
-            const spell = action.split(" ")[1];
-            triggerCooldown(spell);
-        }
-
-        fetch(API_BASE + "/game/action", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: action })
-        }).then(refreshState);
-    }
-    
-    function triggerCooldown(spell) {
-        // Simple visual feedback - find icon by title
-        const icons = document.querySelectorAll('.tool-icon');
-        icons.forEach(icon => {
-            if (icon.title.toLowerCase().includes(spell)) {
-                const overlay = icon.querySelector('.cooldown-overlay');
-                if (overlay) {
-                    overlay.style.display = "flex";
-                    overlay.innerText = "3";
-                    let count = 3;
-                    const timer = setInterval(() => {
-                        count--;
-                        if (count <= 0) {
-                            clearInterval(timer);
-                            overlay.style.display = "none";
-                        } else {
-                            overlay.innerText = count;
-                        }
-                    }, 1000);
+        function triggerCooldown(spell) {
+            // Simple visual feedback - find icon by title
+            const icons = document.querySelectorAll('.tool-icon');
+            icons.forEach(icon => {
+                if (icon.title.toLowerCase().includes(spell)) {
+                    const overlay = icon.querySelector('.cooldown-overlay');
+                    if (overlay) {
+                        overlay.style.display = "flex";
+                        overlay.innerText = "3";
+                        let count = 3;
+                        const timer = setInterval(() => {
+                            count--;
+                            if (count <= 0) {
+                                clearInterval(timer);
+                                overlay.style.display = "none";
+                            } else {
+                                overlay.innerText = count;
+                            }
+                        }, 1000);
+                    }
                 }
+            });
+        }
+
+        function sendCmd() {
+            const input = document.getElementById('cmd-input');
+            const val = input.value.trim();
+            if (val) {
+                cmd(val);
+                input.value = "";
+            }
+        }
+
+        function toggleCharGen() {
+            const p = document.getElementById('char-gen-panel');
+            p.style.display = p.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function openWritersRoom(characterName) {
+            // Encode character name in URL parameter
+            const url = `/writers_room.html?character=${encodeURIComponent(characterName || '')}`;
+            window.open(url, '_blank');
+        }
+
+        async function createCharacter() {
+            const name = document.getElementById('new-name').value;
+            const cls = document.getElementById('new-class').value;
+            if (!name) return;
+
+            try {
+                const res = await fetch(API_BASE + "/game/recruit", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name: name, char_class: cls })
+                });
+                const data = await res.json();
+                refreshState();
+            } catch (e) {
+                console.error(e);
+            }
+            toggleCharGen();
+        }
+
+        async function generateImage() {
+            const prompt = document.getElementById('img-prompt').value;
+            if (!prompt) return;
+            document.getElementById('img-result').innerText = "Dreaming...";
+
+            try {
+                const res = await fetch(API_BASE + "/tools/image", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+                const data = await res.json();
+                document.getElementById('img-result').innerText = "Artifact Created.";
+            } catch (e) {
+                document.getElementById('img-result').innerText = "Failed.";
+            }
+        }
+
+        async function saveGame() {
+            await fetch(API_BASE + "/game/save", { method: "POST" });
+            alert("Game Saved");
+        }
+
+        async function togglePause() {
+            if (globalState.status === "PAUSED") {
+                await fetch(API_BASE + "/game/resume", { method: "POST" });
+            } else {
+                await fetch(API_BASE + "/game/pause", { method: "POST" });
+            }
+            refreshState();
+        }
+
+        async function resetGame() {
+            if (!confirm("Are you sure? This will wipe your progress.")) return;
+            await fetch(API_BASE + "/game/reset", { method: "POST" });
+            refreshState();
+        }
+
+        async function loadGame() {
+            const res = await fetch(API_BASE + "/game/load", { method: "POST" });
+            const data = await res.json();
+            if (data.state) {
+                refreshState();
+                alert("Game Loaded");
+            } else {
+                alert("Load Failed");
+            }
+        }
+
+        let ws;
+        let isStreaming = false;
+        let currentStreamDiv = null;
+
+        function connectWebSocket() {
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${wsProtocol}//${window.location.host}/ws/game`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onmessage = function (event) {
+                const data = JSON.parse(event.data);
+                if (data.type === 'state_update') {
+                    if (!isStreaming) {
+                        window.globalState = data.state;
+                        globalState = data.state;
+                        renderMap(data.state);
+                        renderLog(data.state.history);
+                        renderUI(data.state);
+                        checkNPC(data.state);
+                    }
+                } else if (data.type === 'action_result') {
+                    // Direct response to our WS action — update state and log the narrative
+                    if (data.state) {
+                        window.globalState = data.state;
+                        globalState = data.state;
+                        renderMap(data.state);
+                        renderLog(data.state.history);
+                        if (data.state.party) renderParty(data.state.party);
+                        if (data.state.inventory) renderInventory(data.state.inventory);
+                    }
+                } else if (data.type === 'stream_start') {
+                    isStreaming = true;
+                    currentStreamDiv = document.createElement('div');
+                    currentStreamDiv.className = 'log-entry log-narrative';
+                    currentStreamDiv.innerHTML = '<span class="log-tag">GM</span><span class="stream-text"></span>';
+                    document.getElementById('log-panel').appendChild(currentStreamDiv);
+                } else if (data.type === 'stream_token') {
+                    if (currentStreamDiv) {
+                        currentStreamDiv.querySelector('.stream-text').innerText += data.text;
+                        const panel = document.getElementById('log-panel');
+                        panel.scrollTop = panel.scrollHeight;
+                    }
+                } else if (data.type === 'stream_end') {
+                    isStreaming = false;
+                    currentStreamDiv = null;
+                    refreshState(); // Resync engine
+                } else if (data.type === 'audio_play') {
+                    // Provide automatic narration
+                    const ttsToggle = document.getElementById('auto-narrate-toggle');
+                    if (!ttsToggle || ttsToggle.checked !== false) {
+                        const audio = new Audio(data.url);
+                        audio.volume = 0.9;
+                        audio.play().catch(e => console.log("Autoplay blocked:", e));
+                    }
+                } else if (data.type === 'image_update') {
+                    const canvas = document.getElementById('map-canvas') || document.body;
+                    canvas.style.transition = 'background-image 2s ease-in-out';
+                    canvas.style.backgroundImage = `url(${data.url})`;
+                    canvas.style.backgroundSize = 'cover';
+                    canvas.style.backgroundPosition = 'center';
+                } else if (data.type === 'generating_visuals') {
+                    console.log("ComfyUI is dreaming...");
+                } else if (data.type === 'error') {
+                    console.error('WS Error:', data.message);
+                } else if (data.type === 'pong') {
+                    // Heartbeat response — no action needed
+                } else if (data.type === 'party_banter') {
+                    // Spawn a speech bubble attached to the character's card
+                    const charCards = Array.from(document.querySelectorAll('.char-card'));
+                    const targetCard = charCards.find(c => c.dataset.name === data.character);
+                    if (targetCard) {
+                        const bubble = document.createElement('div');
+                        bubble.className = 'speech-bubble';
+                        bubble.innerText = data.text;
+
+                        // Position it above the card
+                        const rect = targetCard.getBoundingClientRect();
+                        // Append to body to avoid clipping issues with overflow
+                        document.body.appendChild(bubble);
+
+                        // Calculate position after append (needs to be in DOM to get size)
+                        setTimeout(() => {
+                            const bRect = bubble.getBoundingClientRect();
+                            bubble.style.top = (rect.top - bRect.height - 15 + window.scrollY) + 'px';
+                            bubble.style.left = (rect.left + (rect.width / 2) - (bRect.width / 2) + window.scrollX) + 'px';
+                        }, 10);
+
+                        // Cleanup
+                        setTimeout(() => {
+                            if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+                        }, 5000); // matches the 4.5s + 0.5s animation
+                    }
+                }
+            };
+
+            ws.onclose = function () {
+                console.warn("WebSocket disconnected. Reconnecting in 2s...");
+                setTimeout(connectWebSocket, 2000);
+            };
+        }
+
+        // Init
+        document.addEventListener('keydown', function (event) {
+            if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+
+            switch (event.key) {
+                case "ArrowUp": event.preventDefault(); cmd('north'); break;
+                case "ArrowDown": event.preventDefault(); cmd('south'); break;
+                case "ArrowLeft": event.preventDefault(); cmd('west'); break;
+                case "ArrowRight": event.preventDefault(); cmd('east'); break;
             }
         });
-    }
-    
-    function sendCmd() {
-        const input = document.getElementById('cmd-input');
-        const val = input.value.trim();
-        if (val) {
-            cmd(val);
-            input.value = "";
-        }
-    }
-    
-    function toggleCharGen() {
-        const p = document.getElementById('char-gen-panel');
-        p.style.display = p.style.display === 'none' ? 'block' : 'none';
-    }
-    
-    async function createCharacter() {
-        const name = document.getElementById('new-name').value;
-        const cls = document.getElementById('new-class').value;
-        if (!name) return;
-        
-        try {
-            const res = await fetch(API_BASE + "/game/recruit", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: name, char_class: cls })
-            });
-            const data = await res.json();
-            refreshState();
-        } catch (e) {
-            console.error(e);
-        }
-        toggleCharGen();
-    }
-    
-    async function generateImage() {
-        const prompt = document.getElementById('img-prompt').value;
-        if (!prompt) return;
-        document.getElementById('img-result').innerText = "Dreaming...";
-        
-        try {
-            const res = await fetch(API_BASE + "/tools/image", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ prompt: prompt })
-            });
-            const data = await res.json();
-            document.getElementById('img-result').innerText = "Artifact Created.";
-        } catch (e) {
-             document.getElementById('img-result').innerText = "Failed.";
-        }
-    }
-    
-    async function saveGame() {
-        await fetch(API_BASE + "/game/save", { method: "POST" });
-        alert("Game Saved");
-    }
 
-    async function loadGame() {
-        const res = await fetch(API_BASE + "/game/load", { method: "POST" });
-        const data = await res.json();
-        if (data.state) {
-            refreshState();
-            alert("Game Loaded");
-        } else {
-            alert("Load Failed");
+        connectWebSocket();
+        refreshState(); // Initial load to get the first state
+
+        // --- NPC INTERACTION OVERLAY ---
+        function checkNPC(state) {
+            const overlay = document.getElementById('npc-overlay');
+            const px = state.pos[0];
+            const py = state.pos[1];
+
+            let activeNpc = null;
+            if (state.npcs) {
+                activeNpc = state.npcs.find(n => n.pos[0] === px && n.pos[1] === py);
+            }
+
+            if (activeNpc) {
+                overlay.style.display = "flex";
+                document.getElementById('npc-name').innerText = activeNpc.name;
+
+                // Show a random dialog line
+                const dialogs = activeNpc.dialog || ["..."];
+                document.getElementById('npc-dialog').innerText = '"' + dialogs[Math.floor(Math.random() * dialogs.length)] + '"';
+
+                // Render shop
+                const shopGrid = document.getElementById('npc-shop');
+                shopGrid.innerHTML = "";
+
+                if (activeNpc.shop_inventory) {
+                    activeNpc.shop_inventory.forEach(item => {
+                        const btn = document.createElement('button');
+                        btn.style.width = "100%";
+                        btn.style.padding = "10px";
+                        btn.style.marginBottom = "5px";
+                        btn.style.textAlign = "left";
+                        btn.style.display = "flex";
+                        btn.style.justifyContent = "space-between";
+                        btn.style.background = "#222";
+                        btn.style.border = "1px solid #444";
+                        btn.style.color = "#ccc";
+                        btn.style.cursor = "pointer";
+
+                        btn.innerHTML = `<span>${item.icon} ${item.name}</span> <span style="color:gold;">10g</span>`;
+                        btn.onclick = async () => {
+                            await fetch(API_BASE + "/game/buy", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ item_name: item.name, cost: 10, icon: item.icon })
+                            });
+                            refreshState();
+                        };
+                        shopGrid.appendChild(btn);
+                    });
+                }
+            } else {
+                overlay.style.display = "none";
+            }
         }
-    }
 
-    // Init
-    setInterval(refreshState, 1000);
-    refreshState();
+    </script>
 
-</script>
+    <!-- NPC Interaction Overlay -->
+    <div id="npc-overlay"
+        style="position:fixed; top:20%; left:50%; transform:translate(-50%, 0); width:400px; padding:20px; background:var(--bg-panel); border:1px solid #444; box-shadow:0 10px 30px rgba(0,0,0,0.8); z-index:5000; display:none; flex-direction:column; gap:15px; border-radius:4px;">
+        <div style="display:flex; align-items:center; gap:15px; border-bottom:1px solid #444; padding-bottom:10px;">
+            <div style="font-size:40px;">🧙‍♂️</div>
+            <h2 id="npc-name" style="color:var(--text-primary); margin:0;">Wandering Trader</h2>
+        </div>
+        <p id="npc-dialog" style="color:var(--text-secondary); font-style:italic; margin:0; line-height:1.4;"></p>
+        <div id="npc-shop" style="display:flex; flex-direction:column; gap:8px;">
+            <!-- Shop items injected here -->
+        </div>
+        <button
+            style="margin-top:10px; padding:10px; background:#400; border:1px solid #800; color:#f88; cursor:pointer;"
+            onclick="document.getElementById('npc-overlay').style.display='none';">Walk Away</button>
+    </div>
+
+    <div id="pause-overlay"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; flex-direction:column; justify-content:center; align-items:center;">
+        <h1 style="color: #ce9178; font-size: 3em; margin: 0; text-shadow: 2px 2px #000;">PAUSED</h1>
+        <p style="color: #888; font-style: italic; margin-bottom: 30px;">The curse waits for no one... except you.</p>
+        <button onclick="togglePause()"
+            style="font-size: 1.2em; padding: 10px 40px; background: #ce9178; color: #000; border: none; cursor: pointer;">RESUME</button>
+    </div>
+
 </body>
+
 </html>

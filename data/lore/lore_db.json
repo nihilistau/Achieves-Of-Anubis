@@ -2,13 +2,14 @@
   {
     "id": "de701c83-23f1-494d-ac28-9a4ad62c5b71",
     "title": "The Tomb of Ra-Khet",
-    "content": "The tomb was built in the 4th Dynasty, though its architecture suggests influences far older. Whispers speak of the \"Star-Born\", entities that descended upon the sands before the first Pharoah. Ra-Khet, a high priest of the forbidden cult of the Void Sun, sought to harness their power.\n\nHe was sealed alive within this labyrinth, along with his followers. They did not die. They changed.\n\n## The Curse\n\"Those who disturb the dust of the Void shall become dust themselves, but their souls shall wander the geometric halls forever.\"\n\n## Key Locations\n- **The Obsidian Hall**: Where the first ritual took place.\n- **The Mirror Pool**: A pool of liquid mercury that reflects not the face, but the sins.\n- **The Silent Library**: Scrolls written in skin that scream when read.",
+    "content": "The tomb was built in the 4th Dynasty, though its architecture suggests influences far older. Whispers speak of the \"Star-Born\", entities that descended upon the sands before the first Pharaoh. Ra-Khet, a high priest of the forbidden cult of the Void Sun, sought to harness their power.\n\nHe was sealed alive within this labyrinth, along with his followers. They did not die. They changed.\n\n## The Curse\n\"Those who disturb the dust of the Void shall become dust themselves, but their souls shall wander the geometric halls forever.\"\n\n## Key Locations\n- **The Obsidian Hall**: Where the first ritual took place.\n- **The Mirror Pool**: A pool of liquid mercury that reflects not the face, but the sins.\n- **The Silent Library**: Scrolls written in skin that scream when read.",
     "tags": [
       "history",
       "location"
     ],
     "author_id": "system",
-    "timestamp": 0.0
+    "timestamp": 0.0,
+    "embedding": []
   },
   {
     "id": "62f79cec-03cf-4dd2-a98b-acdbbbb0ba90",
@@ -19,7 +20,8 @@
       "enemy"
     ],
     "author_id": "system",
-    "timestamp": 0.0
+    "timestamp": 0.0,
+    "embedding": []
   },
   {
     "id": "a52d8d7c-3fe6-4075-b4ed-64963deea7dd",
@@ -30,6 +32,331 @@
       "magic"
     ],
     "author_id": "system",
-    "timestamp": 0.0
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000001",
+    "title": "The Duat and Its Geometry",
+    "content": "The tomb mirrors the Duat \u00e2\u20ac\u201d the Egyptian underworld \u00e2\u20ac\u201d in its architecture. Corridors do not follow Euclidean logic; angles that should be 90 degrees measure 91.3. The deeper one descends, the more the geometry rebels against the compass. Surveyor marks from previous expeditions show impossible measurements. The walls breathe.",
+    "tags": [
+      "location",
+      "atmosphere",
+      "duat"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000002",
+    "title": "The Cobra Sentinels",
+    "content": "Stone cobras line the processional corridors, their eyes inlaid with lapis lazuli. But some are not stone. The living ones remain perfectly still until a warm body passes within striking distance. Their venom does not kill quickly \u00e2\u20ac\u201d it dissolves the boundary between the victim's consciousness and the tomb's memory. The poisoned begin to hear whispers in a language they should not understand.",
+    "tags": [
+      "bestiary",
+      "enemy",
+      "cobra"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000003",
+    "title": "Shadow Entities",
+    "content": "In the deeper chambers, where lamplight falters, shadows move independently of their sources. These are not metaphors. Shadow entities are remnants of Ra-Khet's failed experiments \u00e2\u20ac\u201d consciousness stripped of flesh, bound to darkness. They cannot exist in direct light but are drawn to living warmth. Their touch induces a cold that no fire can remedy, a cold that originates in the marrow.",
+    "tags": [
+      "bestiary",
+      "enemy",
+      "shadow"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000004",
+    "title": "The Mummy of Ra-Khet",
+    "content": "Ra-Khet's preserved body walks the corridors it built. Unlike Hollywood depictions, this mummy does not shamble \u00e2\u20ac\u201d it moves with the deliberate grace of a priest performing ritual. It cannot be destroyed, only delayed. It knows every passage, every hidden door, every trap. It does not chase. It herds. Every encounter with the Mummy moves the party closer to the central chamber, where Ra-Khet's true ritual awaits completion.",
+    "tags": [
+      "bestiary",
+      "enemy",
+      "mummy",
+      "boss"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000005",
+    "title": "Tomb Scorpions",
+    "content": "The fat-tailed scorpions of the lower chambers are not natural creatures. They are constructs \u00e2\u20ac\u201d chitin shells animated by inscribed prayers to Serqet, goddess of healing and venom. They attack in coordinated swarms of two or three, flanking prey with military precision. Individually fragile, their danger is in numbers and the paralytic quality of their sting.",
+    "tags": [
+      "bestiary",
+      "enemy",
+      "scorpion"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000006",
+    "title": "The Curse Phases",
+    "content": "The tomb's curse operates in three escalating phases, tied to the intruder's time within its walls:\n\nPhase 1 \u00e2\u20ac\u201d Whispers (Early exploration): Hieroglyphs shift when not directly observed. Compasses spin. The air smells of natron and old incense. The tomb is testing.\n\nPhase 2 \u00e2\u20ac\u201d Stalking (Mid-game): The Mummy activates. Shadows coalesce in corners. Walls that were open corridors become dead ends. The tomb is hunting.\n\nPhase 3 \u00e2\u20ac\u201d Convergence (Late-game): Exits seal. The geometry collapses inward. All paths lead to the central chamber. The tomb is consuming.",
+    "tags": [
+      "curse",
+      "mechanic",
+      "atmosphere"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000007",
+    "title": "Oil and Flame",
+    "content": "Oil flasks are the most precious commodity in the tomb. The lantern's circle of light is the only barrier against Shadow entities. When the oil runs low, the flame gutters \u00e2\u20ac\u201d and in those flickering moments, the shadows press closer. Experienced delvers learn to ration oil with the same discipline they ration water. A party that runs dry in the lower chambers rarely returns.",
+    "tags": [
+      "item",
+      "mechanic",
+      "oil"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000008",
+    "title": "The Antechamber (Level 1)",
+    "content": "The entrance level is deceptively open \u00e2\u20ac\u201d wide corridors, high ceilings, traces of ancient paint still clinging to the walls. Burial offerings litter the floor: oil flasks, dried rations, chalk for marking passages. This was the public face of the tomb, designed to impress visiting dignitaries. The true horrors begin below.",
+    "tags": [
+      "location",
+      "level_1",
+      "atmosphere"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000009",
+    "title": "The Hall of Records (Level 2)",
+    "content": "Long galleries lined with papyrus scrolls and clay tablets. The scribes of Ra-Khet documented everything \u00e2\u20ac\u201d rituals, astronomical observations, dissection notes. Reading the scrolls reveals fragments of useful knowledge, but also exposes the reader to the cult's ideology. Some scrolls are trapped with contact poisons. Others contain genuine maps of the lower levels.",
+    "tags": [
+      "location",
+      "level_2",
+      "atmosphere"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000010",
+    "title": "The Lower Sanctum (Level 3)",
+    "content": "The architecture shifts here. Corridors narrow. Ceilings drop. The stone changes from sandstone to obsidian. This is where Ra-Khet performed the lesser rituals \u00e2\u20ac\u201d animal sacrifices, star-readings, the binding of lesser spirits. The air is thick with residual incense and something else: a metallic taste that clings to the back of the throat.",
+    "tags": [
+      "location",
+      "level_3",
+      "atmosphere"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000011",
+    "title": "The Ceremonial Chamber (Level 4)",
+    "content": "A vast, symmetrical space centered on a raised dais. Four pillars mark cardinal directions, each carved with a different aspect of the Void Sun. The floor is a mosaic depicting the journey through the Duat. At the chamber's center, an altar still bears the stains of the final sacrifice. The geometry here is perfect \u00e2\u20ac\u201d unnervingly so. Every angle precisely 90 degrees, every surface exactly level. After the chaos of the upper levels, this perfection feels wrong.",
+    "tags": [
+      "location",
+      "level_4",
+      "atmosphere"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000012",
+    "title": "The Depths (Level 5)",
+    "content": "Below the Ceremonial Chamber lies a single vast cavern \u00e2\u20ac\u201d natural, not carved. The Golden Scarab rests on a plinth at its center, bathed in a light that has no visible source. The walls are smooth and warm to the touch. There are no enemies here. There don't need to be. The entire space is the trap. Taking the Scarab triggers the final phase: every sealed door in the tomb opens simultaneously. Every creature converges. The way out is back up through all of it.",
+    "tags": [
+      "location",
+      "level_5",
+      "atmosphere"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000013",
+    "title": "Papyrus Fragments",
+    "content": "Scattered throughout the Hall of Records, these fragments contain observations from Ra-Khet's scribes. Some detail the properties of herbs and minerals \u00e2\u20ac\u201d useful for identifying potions. Others describe the behavioral patterns of the tomb's guardians. A few contain personal letters from scribes who realized too late what they had helped build. Each fragment recovered adds to the expedition's understanding of the tomb's logic.",
+    "tags": [
+      "item",
+      "lore",
+      "papyrus"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000014",
+    "title": "The Ankh of Warding",
+    "content": "A bronze ankh inscribed with protective formulae from the Book of the Dead. When held, it creates a small radius of sacred space that repels undead entities. The Mummy will not enter this radius but will wait just outside it, patient as stone. The ankh's power fades with use \u00e2\u20ac\u201d each activation drains its inscriptions slightly, the hieroglyphs smoothing away until the metal is blank.",
+    "tags": [
+      "item",
+      "artifact",
+      "protection"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000015",
+    "title": "Scientific Horror Tone Guide",
+    "content": "The narrative voice of Scarab of Ra is clinical observation cracking under supernatural pressure. Descriptions begin precise \u00e2\u20ac\u201d measurements, materials, architectural terms \u00e2\u20ac\u201d then slip into wrongness. 'The corridor extends 14.2 meters before terminating in a wall that was not there six minutes ago.' Temperature drops are reported in degrees. Sounds are described by frequency. But the things making those sounds have no earthly explanation. The horror is in the gap between what the instruments report and what the eyes see.",
+    "tags": [
+      "tone",
+      "writing_guide"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000016",
+    "title": "The Obsidian Blade",
+    "content": "Volcanic glass, knapped to an edge sharper than surgical steel. These ritual knives were used by Ra-Khet's priests for ceremonial incisions. In combat, they are devastatingly effective against flesh but shatter on stone or metal armor. Found in the Lower Sanctum, they carry a faint residue of whatever was last cut with them.",
+    "tags": [
+      "item",
+      "weapon"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000017",
+    "title": "The Wandering Trader",
+    "content": "Not all who enter the tomb are victims. The figure known only as the Wandering Trader appears on the upper levels, cloaked in dusty linen, offering supplies at exorbitant prices. How they enter and leave freely is unknown. Some expedition members theorize the Trader is not human \u00e2\u20ac\u201d their hands are always gloved, their face always shadowed, and they know things about the tomb's layout that no living person should.",
+    "tags": [
+      "npc",
+      "merchant",
+      "mystery"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000018",
+    "title": "The Echo System",
+    "content": "The tomb remembers everyone who dies within it. Their final moments are preserved \u00e2\u20ac\u201d etched into the stone itself like a phonograph recording. Subsequent expeditions encounter these 'echoes' as skeletal remains that whisper warnings, clutch useful equipment, or simply lie as testament to the tomb's appetite. The echo is not the person. It is the tomb's memory of devouring them.",
+    "tags": [
+      "mechanic",
+      "echo",
+      "death"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000019",
+    "title": "Healing Magic in the Tomb",
+    "content": "Conventional healing magic works in the upper levels but grows unreliable below Level 3. The tomb's influence corrupts restorative spells \u00e2\u20ac\u201d a healing incantation might close a wound but leave the tissue wrong, or restore hit points while introducing a subtle wrongness to the recipient's thoughts. Potions brewed from physical herbs remain reliable. Divine magic from non-Egyptian pantheons fails entirely below Level 2.",
+    "tags": [
+      "spell",
+      "magic",
+      "mechanic"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "b1a2c3d4-0001-4000-8000-000000000020",
+    "title": "The Golden Scarab",
+    "content": "The artifact at the tomb's heart is not gold \u00e2\u20ac\u201d spectral analysis reveals an unknown alloy that merely resembles gold. It pulses with a warmth that has no thermal source. Holding it induces a sensation of being observed from inside one's own skull. It is simultaneously the key to escaping the tomb and the reason the tomb exists. Ra-Khet built everything to contain it. Removing it may save the bearer. Or it may release what the tomb was built to imprison.",
+    "tags": [
+      "item",
+      "artifact",
+      "win_condition"
+    ],
+    "author_id": "system",
+    "timestamp": 0.0,
+    "embedding": []
+  },
+  {
+    "id": "04589a21-adad-47a3-98af-70f2e41e83d5",
+    "title": "Echo of Ra-Khet",
+    "content": "The skeletal remains of Ra-Khet the Fighter lie at map coordinates [(5, 5)], Level 1. They were slain by combat with Cobra. Their corpse still clutches Rusty Sword. A grim warning to those who follow.",
+    "tags": [
+      "player_echo",
+      "corpse",
+      "level_1"
+    ],
+    "author_id": "mummy's curse",
+    "timestamp": 1774321019.7465622,
+    "embedding": []
+  },
+  {
+    "id": "43b56254-7cab-464b-86bd-b19eac032463",
+    "title": "Echo of Ra-Khet",
+    "content": "The skeletal remains of Ra-Khet the Fighter lie at map coordinates [(5, 5)], Level 1. They were slain by combat with Cobra. Their corpse still clutches Rusty Sword. A grim warning to those who follow.",
+    "tags": [
+      "player_echo",
+      "corpse",
+      "level_1"
+    ],
+    "author_id": "mummy's curse",
+    "timestamp": 1774321040.8605583,
+    "embedding": []
+  },
+  {
+    "id": "ec130817-4683-40d2-b868-36dd6a4a032a",
+    "title": "Echo of Ra-Khet",
+    "content": "The skeletal remains of Ra-Khet the Fighter lie at map coordinates [(0, 0)], Level 1. They were slain by poison. Their corpse still clutches Rusty Sword. A grim warning to those who follow.",
+    "tags": [
+      "player_echo",
+      "corpse",
+      "level_1"
+    ],
+    "author_id": "mummy's curse",
+    "timestamp": 1774321043.8031719,
+    "embedding": []
+  },
+  {
+    "id": "66d7fa2c-8337-4af5-b6c8-8251c259e029",
+    "title": "Echo of Ra-Khet",
+    "content": "The skeletal remains of Ra-Khet the Fighter lie at map coordinates [(5, 5)], Level 1. They were slain by combat with Cobra. Their corpse still clutches Rusty Sword. A grim warning to those who follow.",
+    "tags": [
+      "player_echo",
+      "corpse",
+      "level_1"
+    ],
+    "author_id": "mummy's curse",
+    "timestamp": 1774321131.9900334,
+    "embedding": []
+  },
+  {
+    "id": "415f344a-6fc9-4138-8ff4-ba5890d91abe",
+    "title": "Echo of Ra-Khet",
+    "content": "The skeletal remains of Ra-Khet the Fighter lie at map coordinates [(0, 0)], Level 1. They were slain by poison. Their corpse still clutches Rusty Sword. A grim warning to those who follow.",
+    "tags": [
+      "player_echo",
+      "corpse",
+      "level_1"
+    ],
+    "author_id": "mummy's curse",
+    "timestamp": 1774321134.3206341,
+    "embedding": []
   }
 ]

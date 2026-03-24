@@ -1,73 +1,55 @@
-# Scarab of Ra - Development Plan
+# Scarab of Ra - Master Plan & Status
 
 ## Overview
-This project is a decentralized, agentic roguelike game and AI assistant system spanning three devices:
-1.  **The Beast (i9 NUC)**: Heavy compute server (LM Studio, ComfyUI, CosyVoice3). IP: `192.168.8.150`
-2.  **Hub (i3 NUC)**: Control center, primary interface, "AnythingLLM" host, custom Agent Canvas.
-3.  **Edge (Mobile)**: Remote interface.
 
-## Architecture
+This project is a decentralized, agentic roguelike game and AI assistant system spanning three tiers:
 
-### Agents (AgentScope)
--   **GameMasterAgent**: The core logic handler. Integrates with the Game Engine and routes requests.
--   **DirectorAgent**: Responsible for narrative consistency, tone, and lore integration. Uses RAG.
--   **ImageGenAgent**: Interfaces with ComfyUI on the Beast to generate visual artifacts.
--   **Manager/Router**: Orchestrates the system (To Be Implemented).
+1. **The Beast**: Heavy compute server running Local LLMs (LM Studio) and ComfyUI.
+2. **Hub**: The FastAPI backend orchestrating AgentScope.
+3. **Edge**: The Vanilla JS/HTML Canvas interface (Mobile & Desktop).
 
-### Backend (FastAPI)
--   Exposes REST endpoints for Game State, Actions, and Tools.
--   Serves the Frontend Canvas.
--   Manages Agent lifecycles.
--   **Mock Mode**: A development flag to run without the heavy backend (Beast) for UI/Logic testing.
+*All configurations are centralized in `src/backend/config.py`.*
 
-### Frontend (HTML/JS Canvas)
--   **Modular Panels**: Game View, Log, Status, Visualizer.
--   **Real-time Updates**: Polling (future: WebSockets) for game state.
--   **Control Panel**: Direct access to underlying tools (Image Gen, etc.).
+---
 
-## Roadmap
+## The Roadmap
 
 ### Phase 1: Foundation (Completed)
+
 - [x] Project Scaffolding & AgentScope Setup.
-- [x] Basic Game Engine (Roguelike Logic).
-- [x] Backend API (FastAPI).
-- [x] Frontend Canvas (Modular Design).
+- [x] Basic Deterministic Engine (Movement, Stats).
+- [x] Backend API (FastAPI) & Frontend Canvas.
+- [x] Local LLM bridging (`127.0.0.1:1234`).
 
-### Phase 2: Agents & Intelligence (In Progress)
-- [x] **GameMaster**: RAG-enabled logic.
-- [x] **Director**: Narrative generation.
-- [x] **ImageGen**: ComfyUI integration skeleton.
-- [ ] **CosyVoice**: Audio integration.
-- [ ] **Manager**: High-level orchestration.
+### Phase 2: Agents & Intelligence (Completed)
 
-### Phase 2.5: RPG Mechanics & UI Polish (Completed)
-- [x] **Rule Framework**: Classes & Items.
-- [x] **Party System**: Basic recruitment.
-- [x] **Advanced UI**: 3-Column Layout.
+- [x] **GameMaster**: Routes game logic.
+- [x] **Director**: Narrative generation using "Scientific Horror" tone.
+- [x] **Critic / Evaluator**: Enforces lore accuracy and JSON output schemas.
+- [x] **RAG Pipeline**: `seed_lore.py` for mass ingestion of markdown into the `LORE_MANAGER`.
 
-### Phase 3: Deep Systems & Agent Committees (Current Focus)
-- [ ] **Character Depth**:
-    - [x] Expanded Data Model (Personality, Ideology, Backstory, Lineage).
-    - [ ] GUI for detailed creation (The "Writer's Room" panel).
-- [ ] **Agent Committees (The "Council")**:
-    - [ ] Framework for multi-agent deliberation (Proposer, Critic, Judge).
-    - [ ] Implement a "Narrative Council" for generating story beats.
-    - [ ] Implement a "Rules Council" for adjudication.
-- [x] **Persistence & Memory**:
-    - [x] Save/Load Game functionality (JSON/File-based first).
-    - [ ] Conversation History RAG (Summarization & Retrieval).
-    - [ ] Detailed Stat Tracking.
-- [ ] **Game Lifecycle**:
-    - [ ] Start/Stop/Pause states.
-    - [ ] Main Menu integration.
+### Phase 3: Infrastructure & Systems (Completed)
 
-### Phase 4: Integration & Polish
-- [ ] Connect Real ComfyUI (Verify `192.168.8.150:8188`).
-- [ ] Implement robust RAG with ChromaDB/Vector Store.
-- [ ] Mobile-responsive UI tweaks.
-- [ ] Advanced Game Mechanics (Inventory, Combat).
+- [x] **Async Task Queue**: Implemented priority bidding system for agent tasks.
+- [x] **Lore Ingestion API**: Created `/api/lore/ingest` for live NotebookLM drops.
+- [x] **Centralized Config**: Eradicated all hardcoded IPs from the codebase.
+- [x] **Agent Onboarding**: Created `docs/AGENT_ONBOARDING.md` for future LLM assistants.
+- [x] **WebSockets**: Upgraded HTTP polling to full-duplex bidirectional WebSocket streams (actions + state + audio/visual push).
 
-## Usage
-1.  **Start Backend**: `python src/backend/app.py`
-2.  **Access UI**: Open `http://localhost:8000`
-3.  **Config**: Edit `src/backend/app.py` to toggle `USE_MOCK_LLM`.
+### Phase 4: Audio-Visual & World State (Completed)
+
+- [x] **Piper TTS**: `piper_generator.py` subprocess wrapper + `VoiceAgent` rewritten. Graceful fallback when binary absent.
+- [x] **ComfyUI Hardening**: `ImageGenAgent` lazy-init + correct metadata keys. `comfyui_generator.py` lazy WS connect, no crash at startup.
+- [x] **The "Echo" System**: `_record_echo()` writes to lore DB + places corpse item. `_check_echoes()` surfaces ghosts on room entry. Starvation/poison deaths now also trigger echoes.
+
+### Phase 5: Agentic Self-Modification (Long Term)
+
+- [ ] **Builder Sandbox**: `Architect` and `Builder` agents that can propose Python code changes to add items/traps.
+- [ ] **Automated Testing Suite**: `Evaluator` agent runs `pytest` on generated code before merging it into the active Engine.
+
+---
+
+## Technical Debt / Immediate TODOs for Agents
+
+- **Engine Refactor**: `src/game/scarab_engine.py` needs better separation between Combat calculations and Movement calculations.
+- **Token Optimization**: Implement an eviction strategy in `lore.py` so the context window doesn't bloat during 2-hour long play sessions.

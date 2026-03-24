@@ -7,6 +7,7 @@ from agentscope.agent import AgentBase
 from agentscope.message import Msg
 from agentscope.model import OpenAIChatModel
 from framework.lore import LORE_MANAGER
+from framework.agent_logger import GLOBAL_LOG
 
 class GameMasterAgent(AgentBase):
     """
@@ -44,11 +45,17 @@ class GameMasterAgent(AgentBase):
             
             # The Engine process_action method now calls the NarrativeCouncil internally.
             # So the result string IS the narrative description.
-            result = self.game.process_action(user_input)
+            if hasattr(self.game, "process_action_async") and asyncio.iscoroutinefunction(self.game.process_action_async):
+                 result = await self.game.process_action_async(user_input)
+            else:
+                 result = self.game.process_action(user_input)
             
+            GLOBAL_LOG.log(self.name, f"Processed direct command: {user_input}", {"result": result[:50]})
             return Msg(name=self.name, content=result, role="assistant")
         
         # 2. LLM / RAG Processing
+        GLOBAL_LOG.log(self.name, f"Consulting Lore/LLM for: {user_input}")
+        
         # Retrieve relevant lore using the Lore Manager (Vector Search)
         lore_entries = LORE_MANAGER.retrieve(user_input, limit=3)
         lore_context = "\n\n".join([f"[{e.title}]: {e.content}" for e in lore_entries])
@@ -81,14 +88,16 @@ Instructions:
         try:
             # Note: AgentScope models are often synchronous but wrapped
             # Check if we need await
-            if asyncio.iscoroutinefunction(self.model):
-                 res = await self.model(messages)
-            else:
-                 res = self.model(messages)
+            res = self.model(messages)
+            if asyncio.iscoroutine(res):
+                 res = await res
                  
             content = res.text if hasattr(res, "text") else str(res)
+            
+            GLOBAL_LOG.log(self.name, f"Responded: {content[:100]}...")
         except Exception as e:
             content = f"The spirits are silent (LLM Error: {e}). But the game continues."
+            GLOBAL_LOG.log(self.name, f"Error: {e}")
             
         return Msg(name=self.name, content=content, role="assistant")
 

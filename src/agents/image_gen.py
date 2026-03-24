@@ -1,139 +1,116 @@
-import json
-import urllib.request
-import urllib.parse
-import time
+"""
+Image Generation Agent
+========================
+AgentScope agent wrapping ComfyUI for local stable diffusion image generation.
+
+Input:  Msg with .content = positive prompt string
+Output: Msg with .metadata["image_file"] = filename (relative to artifacts dir)
+             .metadata["image_path"] = absolute path to saved PNG
+
+Fails gracefully when ComfyUI is offline.
+"""
+
 import os
 from agentscope.agent import AgentBase
 from agentscope.message import Msg
 
+
 class ImageGenAgent(AgentBase):
     """
-    Agent responsible for generating images via ComfyUI.
+    Generates images via ComfyUI.
+    Lazily initialises the generator on first use to avoid crashing
+    if ComfyUI is offline at server startup.
     """
+
     def __init__(self, name: str, base_url: str, output_dir: str):
         super().__init__()
         self.name = name
-        self.base_url = base_url
         self.output_dir = output_dir
-        
-        if not os.path.exists(output_dir):
-            os.makedirs(output_dir)
+        os.makedirs(output_dir, exist_ok=True)
 
-    def queue_prompt(self, prompt_workflow):
-        p = {"prompt": prompt_workflow}
-        data = json.dumps(p).encode("utf-8")
-        req = urllib.request.Request(f"{self.base_url}/prompt", data=data)
-        return json.loads(urllib.request.urlopen(req).read())
+        # Extract host:port from the full URL
+        self._server = base_url.replace("http://", "").replace("https://", "").rstrip("/")
 
-    def get_image(self, filename, subfolder, folder_type):
-        data = {"filename": filename, "subfolder": subfolder, "type": folder_type}
-        url_values = urllib.parse.urlencode(data)
-        with urllib.request.urlopen(f"{self.base_url}/view?{url_values}") as response:
-            return response.read()
+        # Locate the workflow JSON next to the project root
+        self._workflow_path = os.path.join(
+            os.path.dirname(__file__), "..", "..", "workflows", "generate_Image.json"
+        )
 
-    def get_history(self, prompt_id):
-        with urllib.request.urlopen(f"{self.base_url}/history/{prompt_id}") as response:
-            return json.loads(response.read())
+        self._generator = None  # Lazy-init on first call
 
-    def generate_image(self, positive_prompt: str, negative_prompt: str = ""):
-        # Load template workflow (hardcoded basic for now or load from file)
-        # This is a simplified example. In reality, we"d load a robust JSON.
-        workflow = self._get_basic_workflow(positive_prompt, negative_prompt)
-        
-        try:
-            prompt_id = self.queue_prompt(workflow)["prompt_id"]
-            
-            # Polling for completion (simplified)
-            while True:
-                history = self.get_history(prompt_id)
-                if prompt_id in history:
-                    break
-                time.sleep(1)
-            
-            # Retrieve image
-            outputs = history[prompt_id]["outputs"]
-            for node_id in outputs:
-                node_output = outputs[node_id]
-                if "images" in node_output:
-                    for image in node_output["images"]:
-                        image_data = self.get_image(image["filename"], image["subfolder"], image["type"])
-                        
-                        # Save locally
-                        local_filename = f"{prompt_id}_{image["filename"]}"
-                        local_path = os.path.join(self.output_dir, local_filename)
-                        with open(local_path, "wb") as f:
-                            f.write(image_data)
-                        
-                        return local_path
-                        
-        except Exception as e:
-            return f"Image generation failed: {e}"
+    # ---- AgentScope callable protocol ----
 
-    def _get_basic_workflow(self, positive, negative):
-        # This returns a minimal ComfyUI workflow JSON structure
-        # In a real scenario, read this from a .json file
-        return {
-            "3": {
-                "inputs": {
-                    "seed": 156680208700286,
-                    "steps": 20,
-                    "cfg": 8,
-                    "sampler_name": "euler",
-                    "scheduler": "normal",
-                    "denoise": 1,
-                    "model": ["4", 0],
-                    "positive": ["6", 0],
-                    "negative": ["7", 0],
-                    "latent_image": ["5", 0]
-                },
-                "class_type": "KSampler"
-            },
-            "4": {
-                "inputs": {
-                    "ckpt_name": "v1-5-pruned-emaonly.ckpt"
-                },
-                "class_type": "CheckpointLoaderSimple"
-            },
-            "5": {
-                "inputs": {
-                    "width": 512,
-                    "height": 512,
-                    "batch_size": 1
-                },
-                "class_type": "EmptyLatentImage"
-            },
-            "6": {
-                "inputs": {
-                    "text": positive,
-                    "clip": ["4", 1]
-                },
-                "class_type": "CLIPTextEncode"
-            },
-            "7": {
-                "inputs": {
-                    "text": negative,
-                    "clip": ["4", 1]
-                },
-                "class_type": "CLIPTextEncode"
-            },
-            "8": {
-                "inputs": {
-                    "samples": ["3", 0],
-                    "vae": ["4", 2]
-                },
-                "class_type": "VAEDecode"
-            },
-            "9": {
-                "inputs": {
-                    "filename_prefix": "ComfyUI"
-                },
-                "class_type": "SaveImage"
-            }
-        }
+    def __call__(self, x: Msg = None) -> Msg:
+        """Synchronous entry point (used via run_in_executor in app.py)."""
+        return self._generate(x)
 
     def reply(self, x: Msg = None) -> Msg:
-        # Generate based on content
-        prompt = x.content
-        path = self.generate_image(prompt)
-        return Msg(name=self.name, content=f"Image generated at: {path}", role="assistant")
+        """Synchronous reply (AgentBase default)."""
+        return self._generate(x)
 
+    # ---- Internal ----
+
+    def _get_generator(self):
+        """Lazy-init the ComfyUI generator. Returns None if unavailable."""
+        if self._generator is not None:
+            return self._generator
+
+        try:
+            from framework.comfyui_generator import ImageGenerator
+            self._generator = ImageGenerator(
+                workflow_path=self._workflow_path,
+                server=self._server,
+            )
+            print(f"[ImageGenAgent] ComfyUI connected at {self._server}")
+            return self._generator
+        except Exception as e:
+            print(f"[ImageGenAgent] ComfyUI unavailable: {e}")
+            return None
+
+    def _generate(self, x: Msg) -> Msg:
+        prompt = x.content if x else "ancient tomb, eerie lighting"
+        negative = "blurry, low quality, watermark, text, modern"
+
+        generator = self._get_generator()
+        if generator is None:
+            return Msg(
+                name=self.name,
+                content="[ImageGen unavailable — ComfyUI offline]",
+                role="assistant",
+            )
+
+        try:
+            results = generator.generate(
+                positive_prompt=prompt,
+                negative_prompt=negative,
+            )
+            saved_paths = generator.save_images(results, self.output_dir)
+
+            if not saved_paths:
+                return Msg(
+                    name=self.name,
+                    content="[ImageGen returned no images]",
+                    role="assistant",
+                )
+
+            abs_path = saved_paths[0]
+            filename = os.path.basename(abs_path)
+            print(f"[ImageGenAgent] Generated: {filename}")
+
+            return Msg(
+                name=self.name,
+                content=f"Generated image: {filename}",
+                role="assistant",
+                metadata={
+                    "image_file": filename,    # app.py checks this key
+                    "image_path": abs_path,    # absolute path for serving
+                },
+            )
+        except Exception as e:
+            # Reset generator so next call triggers a reconnect attempt  
+            self._generator = None
+            return Msg(
+                name=self.name,
+                content=f"[ImageGen failed: {e}]",
+                role="assistant",
+            )
