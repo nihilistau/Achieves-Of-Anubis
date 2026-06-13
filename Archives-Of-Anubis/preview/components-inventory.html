@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; background: var(--bg); }
+  .card { padding: 22px 26px; }
+  .grid { display: grid; grid-template-columns: repeat(8, 50px); gap: 6px; }
+  .slot { width: 50px; height: 50px; background: #1a1a1a; border: 1px solid #333; border-radius: 3px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .slot.hover { border-color: #666; background: #222; }
+  .slot.drag { border-color: var(--highlight); background: #1a2a2a; box-shadow: 0 0 8px rgba(0,255,204,0.2); }
+  .slot.equip { border-style: dashed; border-color: #444; }
+  .qty { position: absolute; bottom: 1px; right: 3px; font-family: var(--font-mono); font-size: 10px; color: var(--text); }
+  .legend { font-family: var(--font-mono); font-size: 10px; color: var(--text-mute); margin-top: 14px; text-transform: uppercase; letter-spacing: 0.1em; display: flex; gap: 18px; }
+  .legend span b { color: #fff; font-weight: normal; margin-right: 6px; }
+</style></head>
+<body>
+<div class="card">
+  <div class="grid">
+    <div class="slot">🗡<div class="qty">1</div></div>
+    <div class="slot">🏹<div class="qty">1</div></div>
+    <div class="slot">🛢<div class="qty">3</div></div>
+    <div class="slot">🧪<div class="qty">2</div></div>
+    <div class="slot"></div>
+    <div class="slot hover">📜</div>
+    <div class="slot drag">💎</div>
+    <div class="slot equip">⛑</div>
+  </div>
+  <div class="legend">
+    <span><b style="color:#666">▢</b>Empty</span>
+    <span><b style="color:#aaa">▢</b>Filled</span>
+    <span><b style="color:var(--highlight)">▢</b>Drag-over</span>
+    <span><b style="color:#666">▢</b>Equip · dashed</span>
+  </div>
+</div>
+</body></html>

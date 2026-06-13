@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; background: var(--bg); }
+  .card { padding: 22px 26px; display: flex; flex-direction: column; gap: 16px; }
+  .row { display: grid; grid-template-columns: 90px 1fr; gap: 18px; align-items: baseline; }
+  .meta { font-family: var(--font-mono); font-size: 10px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.1em; padding-top: 4px; }
+  .body { font-family: var(--font-mono); color: var(--text-dim); font-size: 15px; line-height: 1.6; }
+  .narr { font-family: var(--font-journal); font-style: italic; color: #ddd; font-size: 17px; line-height: 1.45; }
+  .narr::before { content: '“'; color: var(--accent-deep); }
+  .narr::after { content: '”'; color: var(--accent-deep); }
+  .tel { font-family: var(--font-mono); font-size: 12px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.05em; }
+  .tel b { color: var(--text); font-weight: normal; }
+</style></head>
+<body>
+<div class="card">
+  <div class="row">
+    <div class="meta">Body</div>
+    <div class="body">The wall was 14 degrees colder than the corridor behind. The lantern&rsquo;s flame bent toward it.</div>
+  </div>
+  <div class="row">
+    <div class="meta">Narrative</div>
+    <div class="narr">Three expedition members reported visual disturbances. No physiological cause was identified.</div>
+  </div>
+  <div class="row">
+    <div class="meta">Telemetry</div>
+    <div class="tel">COUNCIL: <b>ACTIVE</b> &nbsp;·&nbsp; WRITERS: <b>IDLE</b> &nbsp;·&nbsp; TASKS: <b>0 PENDING</b></div>
+  </div>
+</div>
+</body></html>

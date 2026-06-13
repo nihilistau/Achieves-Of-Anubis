@@ -1,0 +1,662 @@
+/* =============================================================
+   Archives of Anubis — Agent Council
+   The 2.5D top-down chamber where the Local LLM Council
+   "physically" deliberates. Three chambers carved into the
+   pyramid floor; 9 agents move between them as the narrative
+   pipeline runs.
+   Pulls tokens from ../../colors_and_type.css
+   ============================================================= */
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #000;
+  font-family: var(--font-mono);
+  color: var(--parchment);
+  min-height: 100vh;
+}
+
+/* ---- The chamber frame — fixed 1280×860 ---- */
+.ac-frame {
+  width: 1280px;
+  height: 860px;
+  margin: 0 auto;
+  background: radial-gradient(ellipse at 50% 30%, #14110c 0%, #0a0805 50%, #050402 100%);
+  border: 1px solid var(--sepia);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.7), var(--inset-tomb);
+  display: grid;
+  grid-template-rows: 56px 1fr 32px;
+  position: relative;
+  overflow: hidden;
+}
+.ac-frame::before {
+  /* Faint warm scanlines */
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--scanlines);
+  background-size: var(--scanlines-size);
+  pointer-events: none;
+  opacity: 0.3;
+  z-index: 999;
+}
+
+/* =============================================================
+   TOP BAR
+   ============================================================= */
+.ac-top {
+  grid-row: 1;
+  padding: 0 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, #14110c 0%, #0a0805 100%);
+  border-bottom: 1px solid var(--sepia);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 11px;
+  color: var(--gold);
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+}
+.ac-top .mark {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--scarab);
+  font-size: 12px;
+  text-shadow: var(--glow-scarab);
+}
+.ac-top .mark svg { width: 22px; height: 22px; filter: drop-shadow(0 0 6px rgba(255,214,51,0.4)); }
+.ac-top .mark .sub {
+  color: var(--copper);
+  margin-left: 4px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+}
+.ac-top .crumbs {
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  color: var(--copper);
+  font-weight: 400;
+}
+.ac-top .crumbs .seg { display: inline-flex; align-items: center; gap: 6px; }
+.ac-top .crumbs .seg .lbl { color: var(--stone-1); }
+.ac-top .crumbs .seg .v   { color: var(--parchment); }
+.ac-top .crumbs .live {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--scarab);
+  text-shadow: var(--glow-scarab);
+}
+.ac-top .crumbs .live .dot {
+  width: 7px; height: 7px;
+  background: var(--scarab);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255,214,51,0.6);
+  animation: ac-blink 1.2s alternate infinite;
+}
+@keyframes ac-blink {
+  from { opacity: 0.5; box-shadow: 0 0 4px rgba(255,214,51,0.3); }
+  to   { opacity: 1;   box-shadow: 0 0 10px rgba(255,214,51,0.8); }
+}
+
+/* =============================================================
+   MAIN
+   ============================================================= */
+.ac-main {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  min-height: 0;
+}
+
+/* ============================================================
+   LEFT — TELEMETRY SIDEBAR
+   ============================================================ */
+.ac-sidebar {
+  background: linear-gradient(180deg, #0a0805 0%, #050402 100%);
+  border-right: 1px solid var(--sepia);
+  display: flex; flex-direction: column;
+  min-height: 0;
+}
+
+.ac-sidebar-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--sepia);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ac-sidebar-head .ttl {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: var(--glow-gold);
+  display: flex; align-items: center; gap: 8px;
+}
+.ac-sidebar-head .ttl svg { width: 14px; height: 14px; color: var(--gold); }
+.ac-sidebar-head .count {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--copper);
+  text-transform: uppercase;
+}
+
+/* The agent log */
+.ac-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px 10px 10px;
+  display: flex; flex-direction: column; /* newest at top — JSX prepends */
+  gap: 8px;
+}
+.ac-log-entry {
+  background: var(--bg-2);
+  border-left: 2px solid var(--sepia);
+  padding: 8px 10px 8px 12px;
+  position: relative;
+  transition: background var(--t-fast), border-color var(--t-fast), opacity var(--t-fast);
+  animation: ac-fade 0.3s var(--ease-base);
+}
+@keyframes ac-fade { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
+.ac-log-entry.fresh { border-left-color: var(--scarab); background: linear-gradient(90deg, rgba(255,214,51,0.07) 0%, var(--bg-2) 80%); }
+.ac-log-entry .meta {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 4px;
+}
+.ac-log-entry .role {
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+}
+.ac-log-entry.fresh .role { color: var(--scarab); text-shadow: var(--glow-scarab); }
+.ac-log-entry .ts {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  color: var(--stone-1);
+}
+.ac-log-entry .msg {
+  font-family: var(--font-journal);
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--parchment-2);
+}
+.ac-log-entry.fresh .msg { color: var(--parchment); }
+
+/* Telemetry strip */
+.ac-telemetry {
+  border-top: 1px solid var(--sepia);
+  padding: 12px 14px 14px;
+  display: flex; flex-direction: column; gap: 10px;
+  flex-shrink: 0;
+}
+.ac-tel-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 4px;
+}
+.ac-tel-head .ttl {
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.ac-tel-head .ttl svg { width: 12px; height: 12px; vertical-align: -2px; margin-right: 6px; color: var(--gold); }
+.ac-tel-head .sub {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--stone-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ac-scorecard {
+  background: var(--slab);
+  border: 1px solid var(--sepia);
+  padding: 10px 12px;
+  position: relative;
+  box-shadow: var(--inset-deep);
+}
+.ac-scorecard::before, .ac-scorecard::after {
+  content: ''; position: absolute; width: 5px; height: 5px;
+  border: 1px solid var(--stone-2);
+}
+.ac-scorecard::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.ac-scorecard::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+.ac-score-overall {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--sepia);
+}
+.ac-score-overall .k {
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--copper);
+}
+.ac-score-overall .v {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--scarab);
+  text-shadow: var(--glow-scarab);
+}
+.ac-score-overall .v .denom { color: var(--stone-1); font-size: 12px; font-weight: 400; }
+
+.ac-score-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 32px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ac-score-row .k {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--copper);
+  text-transform: uppercase;
+}
+.ac-score-row .meter {
+  height: 4px;
+  background: #14110c;
+  border: 1px solid var(--sepia-dim);
+  position: relative;
+}
+.ac-score-row .meter .fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+}
+.ac-score-row.high .meter .fill { background: linear-gradient(90deg, var(--gold), var(--scarab)); }
+.ac-score-row.low  .meter .fill { background: linear-gradient(90deg, var(--ember-deep), var(--ember)); }
+.ac-score-row .v {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--parchment);
+  text-align: right;
+}
+
+/* Bottom buttons in sidebar */
+.ac-sidebar-actions {
+  border-top: 1px solid var(--sepia);
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ac-side-btn {
+  padding: 8px;
+  background: var(--slab);
+  border: 1px solid var(--stone-2);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  text-align: center;
+}
+.ac-side-btn:hover { background: var(--slab-lit); color: var(--scarab); border-color: var(--gold); text-shadow: var(--glow-scarab); }
+.ac-side-btn .glyph { display: inline-block; margin-right: 4px; vertical-align: -2px; }
+.ac-side-btn .glyph svg { width: 11px; height: 11px; }
+
+/* ============================================================
+   RIGHT — THE STAGE
+   ============================================================ */
+.ac-stage {
+  position: relative;
+  background:
+    var(--grid-dots);
+  background-size: var(--grid-dots-size);
+  background-position: var(--grid-dots-offset);
+  overflow: hidden;
+  min-height: 0;
+}
+/* Soft warm radial overlay — torchlight pooling at the centre */
+.ac-stage::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255,150,50,0.10) 0%, rgba(0,0,0,0) 60%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Compass / rune at corner */
+.ac-stage-rune {
+  position: absolute;
+  top: 14px; right: 14px;
+  z-index: 5;
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--stone-1);
+  text-align: right;
+  line-height: 1.5;
+}
+.ac-stage-rune .glyph {
+  font-size: 16px;
+  color: var(--gold);
+  margin-right: 4px;
+  text-shadow: var(--glow-gold);
+}
+
+/* Chamber base style */
+.ac-chamber {
+  position: absolute;
+  background: linear-gradient(180deg, rgba(20,17,12,0.7) 0%, rgba(10,8,5,0.85) 100%);
+  border: 1px solid var(--sepia);
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.7), 0 0 30px rgba(0,0,0,0.4);
+  z-index: 2;
+}
+.ac-chamber::before, .ac-chamber::after,
+.ac-chamber .nw, .ac-chamber .se {
+  content: ''; position: absolute; width: 9px; height: 9px;
+  border: 1px solid var(--stone-1);
+}
+.ac-chamber::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.ac-chamber::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+.ac-chamber .nw { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+.ac-chamber .se { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+
+.ac-chamber.engine  { top: 30px; left: 30px;  width: 380px; height: 280px; border-color: var(--accent-deep); }
+.ac-chamber.engine::before,
+.ac-chamber.engine::after,
+.ac-chamber.engine .nw,
+.ac-chamber.engine .se { border-color: var(--accent-deep); }
+
+.ac-chamber.archives { top: 30px; right: 30px; width: 320px; height: 320px; border-color: var(--gold); }
+.ac-chamber.archives::before,
+.ac-chamber.archives::after,
+.ac-chamber.archives .nw,
+.ac-chamber.archives .se { border-color: var(--gold); }
+
+.ac-chamber.council { bottom: 30px; left: 30px; right: 30px; height: 280px; border-color: var(--scarab); box-shadow: inset 0 0 30px rgba(0,0,0,0.7), 0 0 40px rgba(255,214,51,0.08); }
+.ac-chamber.council::before,
+.ac-chamber.council::after,
+.ac-chamber.council .nw,
+.ac-chamber.council .se { border-color: var(--scarab); }
+
+/* Chamber labels — Orbitron eyebrow on top-left edge */
+.ac-chamber-label {
+  position: absolute;
+  top: -10px; left: 16px;
+  padding: 0 8px;
+  background: #0a0805;
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: inherit;
+}
+.ac-chamber.engine   .ac-chamber-label { color: var(--accent-deep); }
+.ac-chamber.archives .ac-chamber-label { color: var(--gold); text-shadow: var(--glow-gold); }
+.ac-chamber.council  .ac-chamber-label { color: var(--scarab); text-shadow: var(--glow-scarab); }
+.ac-chamber-label .sub {
+  color: var(--stone-1);
+  margin-left: 6px;
+  font-weight: 400;
+}
+
+/* Sub-caption inside chamber */
+.ac-chamber-cap {
+  position: absolute;
+  bottom: 8px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  color: var(--stone-1);
+  text-transform: uppercase;
+}
+.ac-chamber-cap .v { color: var(--copper); }
+
+/* Floor markings — faint plates */
+.ac-floor-plate {
+  position: absolute;
+  border: 1px dashed var(--sepia);
+  background: rgba(20,17,12,0.4);
+  pointer-events: none;
+}
+
+/* ============================================================
+   CENTRAL ALTAR — the artifact under deliberation
+   ============================================================ */
+.ac-altar {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 130px; height: 130px;
+  z-index: 3;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px;
+}
+.ac-altar::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle, rgba(255,214,51,0.18) 0%, transparent 70%);
+  z-index: -1;
+}
+.ac-altar-base {
+  width: 90px; height: 90px;
+  background: radial-gradient(circle, #2a2218 0%, #0c0a07 100%);
+  border: 1px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  box-shadow: 0 0 22px rgba(255,214,51,0.25), inset 0 0 16px rgba(0,0,0,0.8);
+  animation: ac-altar-breathe 4s ease-in-out infinite;
+}
+.ac-altar-base::before,
+.ac-altar-base::after {
+  content: ''; position: absolute; width: 8px; height: 8px;
+  border: 1px solid var(--scarab);
+}
+.ac-altar-base::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.ac-altar-base::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+.ac-altar-base svg {
+  width: 56px; height: 56px;
+  color: var(--scarab);
+  filter: drop-shadow(0 0 12px rgba(255,214,51,0.7));
+  animation: ac-altar-pulse 2.5s alternate infinite;
+}
+@keyframes ac-altar-breathe {
+  0%, 100% { box-shadow: 0 0 18px rgba(255,214,51,0.20), inset 0 0 16px rgba(0,0,0,0.8); }
+  50%      { box-shadow: 0 0 32px rgba(255,214,51,0.40), inset 0 0 12px rgba(0,0,0,0.6); }
+}
+@keyframes ac-altar-pulse {
+  from { filter: drop-shadow(0 0 8px rgba(255,214,51,0.5)); }
+  to   { filter: drop-shadow(0 0 16px rgba(255,214,51,0.85)); }
+}
+.ac-altar-label {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--scarab);
+  text-shadow: var(--glow-scarab);
+  background: rgba(10,8,5,0.85);
+  padding: 3px 8px;
+  border: 1px solid var(--scarab);
+}
+
+/* ============================================================
+   AGENT TOKEN
+   ============================================================ */
+.ac-agent {
+  position: absolute;
+  width: 70px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  z-index: 10;
+  transition: transform 0.6s var(--ease-pop), z-index 0s;
+  cursor: pointer;
+}
+.ac-agent.talking { z-index: 50; }
+
+.ac-agent-disc {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a2218 0%, #0c0a07 100%);
+  border: 1px solid var(--stone-2);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 4px 8px rgba(0,0,0,0.5);
+  transition: border-color var(--t-base) var(--ease-base),
+              transform var(--t-base) var(--ease-pop),
+              box-shadow var(--t-base) var(--ease-base);
+}
+.ac-agent-disc svg {
+  width: 26px; height: 26px;
+  color: var(--gold);
+  transition: color var(--t-base);
+}
+.ac-agent.talking .ac-agent-disc {
+  border-color: var(--scarab);
+  transform: scale(1.12);
+  box-shadow:
+    0 0 22px rgba(255,214,51,0.45),
+    inset 0 0 12px rgba(0,0,0,0.5);
+}
+.ac-agent.talking .ac-agent-disc svg {
+  color: var(--scarab);
+  filter: drop-shadow(0 0 8px rgba(255,214,51,0.6));
+}
+
+/* Ring of gold ticks when speaking */
+.ac-agent.talking::before {
+  content: '';
+  position: absolute;
+  top: -6px; left: 50%;
+  transform: translateX(-50%);
+  width: 58px; height: 58px;
+  border: 1px solid var(--scarab);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ac-ring 1.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes ac-ring {
+  0%   { opacity: 0.8; transform: translateX(-50%) scale(0.85); }
+  100% { opacity: 0;   transform: translateX(-50%) scale(1.4); }
+}
+
+.ac-agent-plate {
+  font-family: var(--font-display);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--copper);
+  background: rgba(10,8,5,0.85);
+  border: 1px solid var(--stone-2);
+  padding: 2px 6px;
+  white-space: nowrap;
+  position: relative;
+}
+.ac-agent.talking .ac-agent-plate {
+  color: var(--scarab);
+  border-color: var(--gold);
+  text-shadow: var(--glow-scarab);
+}
+
+/* Thought bubble — journal serif on parchment-stone */
+.ac-bubble {
+  position: absolute;
+  bottom: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, rgba(232,220,192,0.94) 0%, rgba(176,164,139,0.92) 100%);
+  color: #1a140c;
+  font-family: var(--font-journal);
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+  border: 1px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: bottom center;
+  transform: translateX(-50%) translateY(8px) scale(0.85);
+  transition: opacity var(--t-base) var(--ease-base),
+              transform var(--t-base) var(--ease-pop);
+  z-index: 100;
+}
+.ac-bubble::before,
+.ac-bubble::after {
+  content: ''; position: absolute; width: 6px; height: 6px;
+  border: 1px solid var(--gold);
+}
+.ac-bubble::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.ac-bubble::after  { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+.ac-bubble .tail {
+  position: absolute;
+  left: 50%; bottom: -7px;
+  transform: translateX(-50%);
+  width: 12px; height: 8px;
+  background: linear-gradient(180deg, rgba(176,164,139,0.92) 0%, rgba(232,220,192,0.94) 100%);
+  border-right: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ac-bubble .role-tag {
+  display: block;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  margin-bottom: 4px;
+}
+.ac-agent.talking .ac-bubble {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* When an agent is "moving" between chambers */
+.ac-agent.moving {
+  transition: transform 1s var(--ease-base), top 1s var(--ease-base), left 1s var(--ease-base);
+}
+
+/* ============================================================
+   BOTTOM STATUS BAR
+   ============================================================ */
+.ac-status {
+  grid-row: 3;
+  padding: 0 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, #0a0805 0%, #050402 100%);
+  border-top: 1px solid var(--sepia);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--stone-1);
+  text-transform: uppercase;
+}
+.ac-status .left, .ac-status .right { display: flex; align-items: center; gap: 16px; }
+.ac-status .seg { display: inline-flex; align-items: center; gap: 6px; }
+.ac-status .seg .lbl { color: var(--stone-1); }
+.ac-status .seg .v   { color: var(--parchment); }
+.ac-status .seg .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 4px rgba(201,161,74,0.5);
+}
+.ac-status .seg.uplink .dot { background: var(--scarab); box-shadow: 0 0 6px rgba(255,214,51,0.6); }
+.ac-status .seg.alert .dot  { background: var(--ember); box-shadow: 0 0 6px rgba(168,90,90,0.6); }
+
+/* Scrollbar — same warm narrow rule as Writer's Room */
+.ac-log::-webkit-scrollbar { width: 6px; }
+.ac-log::-webkit-scrollbar-track { background: #050402; }
+.ac-log::-webkit-scrollbar-thumb { background: var(--sepia); }
+.ac-log::-webkit-scrollbar-thumb:hover { background: var(--stone-1); }

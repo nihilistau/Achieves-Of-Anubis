@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; background: #000; color: var(--text); font-family: var(--font-mono); }
+  /* Tomb-radial atmosphere behind the card so the inputs read in their actual habitat. */
+  .card {
+    padding: 24px 26px;
+    background: radial-gradient(circle at center, #111 0%, #000 100%);
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, 1);
+    display: flex; flex-direction: column; gap: 14px;
+    position: relative;
+  }
+  /* Faint torch glow overlay */
+  .card::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(255, 150, 50, 0.06) 0%, rgba(0, 0, 0, 0) 70%);
+  }
+  .row { position: relative; z-index: 1; display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: center; }
+  .meta {
+    font-family: var(--font-display);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-shadow: 0 0 6px rgba(82,255,163,0.35);
+  }
+
+  /* Inputs — pulled directly from src/frontend/public/index.html */
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--text);
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    border-radius: var(--radius-md);
+    caret-color: var(--accent);
+  }
+  input::placeholder { color: rgba(82,255,163,0.35); }
+
+  /* Focused — cyan ring exactly per spec */
+  input.focus {
+    border-color: var(--highlight);
+    box-shadow: 0 0 10px rgba(0, 255, 204, 0.25);
+    outline: none;
+    color: #fff;
+  }
+
+  /* Command line — taller, darker, inset shadow, phosphor-tinted prompt */
+  .cmdwrap { position: relative; }
+  .cmdwrap::before {
+    content: '>';
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    text-shadow: 0 0 8px rgba(255,214,51,0.5);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    z-index: 1;
+  }
+  input.cmd {
+    height: 46px;
+    font-size: 1.05em;
+    padding-left: 28px;
+    border: 1px solid var(--line-hard);
+    background: #0a0a0a;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+    color: var(--text);
+  }
+
+  .hints {
+    position: relative; z-index: 1;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.1em;
+    margin-top: -4px;
+    grid-column: 2;
+  }
+  .hints b { color: var(--text); font-weight: normal; text-shadow: 0 0 4px rgba(82,255,163,0.4); }
+</style></head>
+<body>
+<div class="card">
+  <div class="row">
+    <div class="meta">Default</div>
+    <input type="text" placeholder="Describe artifact...">
+  </div>
+  <div class="row">
+    <div class="meta">Focused</div>
+    <input type="text" class="focus" value="lantern with cracked glass">
+  </div>
+  <div class="row">
+    <div class="meta">Command</div>
+    <div class="cmdwrap"><input type="text" class="cmd" placeholder="Enter command... (try /help)"></div>
+  </div>
+  <div class="row">
+    <div class="meta">&nbsp;</div>
+    <div class="hints">Type <b>/help</b> &nbsp;·&nbsp; <b>↑/↓</b> recall &nbsp;·&nbsp; <b>↵</b> send</div>
+  </div>
+</div>
+</body></html>

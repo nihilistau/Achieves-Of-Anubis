@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text-dim); }
+  .card { padding: 24px 28px; }
+  .row { display: grid; grid-template-columns: 130px 1fr; gap: 16px 22px; align-items: baseline; row-gap: 20px; }
+  .meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.1em; }
+  .meta .var { color: var(--text); display: block; margin-top: 4px; }
+  .specimen { font-size: 38px; line-height: 1; color: #fff; }
+  .specimen.orb { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; text-shadow: var(--glow-text); }
+  .specimen.mono { font-family: var(--font-mono); color: var(--text); }
+  .specimen.fell { font-family: var(--font-journal); font-style: italic; color: #ddd; }
+</style></head>
+<body>
+<div class="card">
+  <div class="row">
+    <div class="meta">Display<span class="var">--font-display</span></div>
+    <div class="specimen orb">Orbitron — 7 / 33.4&deg;</div>
+
+    <div class="meta">Mono<span class="var">--font-mono</span></div>
+    <div class="specimen mono">Share Tech Mono · v2.4</div>
+
+    <div class="meta">Journal<span class="var">--font-journal</span></div>
+    <div class="specimen fell">IM Fell English — &ldquo;custodian&rdquo;</div>
+  </div>
+</div>
+</body></html>

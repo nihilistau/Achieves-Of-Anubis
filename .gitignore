@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+
+# Pytest
+.pytest_cache/
+*_out.txt
+test_log*.txt
+pytest_out.txt
+
+# Runtime data
+data/session.db
+data/voice/
+data/sandbox/
+
+# Saves are runtime state — exclude from repo
+data/saves/autosave.json
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+tests/test_chromadb/
+
+# Local env
+.env
+*.local

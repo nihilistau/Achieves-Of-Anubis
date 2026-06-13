@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text-dim); font-family: var(--font-mono); }
+  .card { padding: 22px 24px; }
+  .bars { display: flex; flex-direction: column; gap: 12px; }
+  .barrow { display: grid; grid-template-columns: 90px 1fr 70px; align-items: center; gap: 14px; }
+  .name { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: #fff; }
+  .tok { font-family: var(--font-mono); font-size: 11px; color: var(--text-mute); }
+  .bar { height: 10px; background: #222; border-radius: var(--radius-pill); overflow: hidden; position: relative; }
+  .fill { height: 100%; }
+  .hp   { background: linear-gradient(90deg, #aa0000, #ff4444); width: 72%; }
+  .mana { background: linear-gradient(90deg, #0000aa, #4444ff); width: 55%; }
+  .food { background: linear-gradient(90deg, #aa5500, #ffaa00); width: 88%; }
+  .water{ background: linear-gradient(90deg, #0055aa, #00aaff); width: 40%; }
+</style></head>
+<body>
+<div class="card">
+  <div class="bars">
+    <div class="barrow"><div class="name">HP</div><div class="bar"><div class="fill hp"></div></div><div class="tok">--hp-1/2</div></div>
+    <div class="barrow"><div class="name">Mana</div><div class="bar"><div class="fill mana"></div></div><div class="tok">--mana-1/2</div></div>
+    <div class="barrow"><div class="name">Food</div><div class="bar"><div class="fill food"></div></div><div class="tok">--food-1/2</div></div>
+    <div class="barrow"><div class="name">Water</div><div class="bar"><div class="fill water"></div></div><div class="tok">--water-1/2</div></div>
+  </div>
+</div>
+</body></html>

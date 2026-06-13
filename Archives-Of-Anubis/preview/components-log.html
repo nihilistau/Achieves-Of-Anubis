@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; background: #000; font-family: var(--font-mono); }
+  /* Mirror the in-game log surface: dark recess inside a torch-lit chamber. */
+  .card {
+    padding: 22px 26px;
+    background: radial-gradient(circle at center, #111 0%, #000 100%);
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, 1);
+    position: relative;
+  }
+  .card::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(255, 150, 50, 0.05) 0%, rgba(0, 0, 0, 0) 70%);
+  }
+  .well {
+    position: relative; z-index: 1;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9);
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .entry {
+    padding: 8px 12px;
+    border-left: 3px solid transparent;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 0 4px 4px 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  /* System — phosphor-green timestamps, muted body */
+  .sys {
+    border-left-color: var(--line);
+    color: var(--text-mute);
+    font-style: italic;
+    font-size: 12px;
+  }
+  .sys b {
+    color: var(--text);
+    text-shadow: 0 0 5px rgba(82,255,163,0.35);
+    font-weight: normal;
+    font-style: normal;
+  }
+
+  /* GameMaster — cool sky tint, lifted bg */
+  .gm  {
+    border-left-color: var(--gm-tint);
+    color: #ccddff;
+    background: rgba(100, 150, 255, 0.06);
+  }
+  .gm .label {
+    font-family: var(--font-display);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gm-tint);
+    text-shadow: 0 0 6px rgba(170,221,255,0.35);
+    margin-right: 8px;
+  }
+
+  /* Narrative — journal serif italic, scarab-gold rule, faint amber tint */
+  .nar {
+    border-left-color: var(--accent-deep);
+    color: #e6dcc8;
+    background: rgba(206, 145, 120, 0.04);
+    font-family: var(--font-journal);
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .nar::before, .nar::after {
+    color: var(--accent);
+    text-shadow: 0 0 6px rgba(255,214,51,0.5);
+    font-family: var(--font-journal);
+    font-style: normal;
+  }
+  .nar::before { content: '“'; margin-right: 2px; }
+  .nar::after  { content: '”'; margin-left: 2px; }
+
+  /* Combat / error — danger red with a low blood-glow */
+  .err {
+    border-left-color: var(--danger);
+    color: #ffb0b0;
+    background: rgba(230, 59, 59, 0.06);
+  }
+  .err b {
+    color: var(--danger);
+    text-shadow: 0 0 6px rgba(230,59,59,0.5);
+    font-weight: normal;
+  }
+</style></head>
+<body>
+<div class="card">
+  <div class="well">
+    <div class="entry sys"><b>[t+04:12]</b> System initialized · council online · lore vector store warm</div>
+    <div class="entry gm"><span class="label">GameMaster</span>You step forward. The lantern's flame bends 14 degrees toward the west wall.</div>
+    <div class="entry nar">No explanation has been recorded in the official excavation reports.</div>
+    <div class="entry err"><b>[!]</b> Cobra strike. HP -8. Poison applied · 1 per turn until cured.</div>
+  </div>
+</div>
+</body></html>

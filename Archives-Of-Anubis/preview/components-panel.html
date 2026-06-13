@@ -1,0 +1,108 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; font-family: var(--font-mono); color: #b0a48b; }
+  .card {
+    padding: 24px 26px;
+    background: radial-gradient(circle at center, #111 0%, #000 100%);
+    box-shadow: inset 0 0 60px rgba(0,0,0,1);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    position: relative;
+  }
+  .card::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(255, 150, 50, 0.06) 0%, rgba(0, 0, 0, 0) 70%);
+  }
+
+  /* Tomb-tablet panel — warm gradient slab, sepia frame, inset depth */
+  .panel {
+    position: relative; z-index: 1;
+    background: linear-gradient(180deg, #1a1610 0%, #0c0a07 100%);
+    border: 1px solid #3a3024;
+    padding: 12px 14px 14px;
+    box-shadow:
+      inset 0 0 0 1px #15110a,
+      inset 0 0 14px rgba(0, 0, 0, 0.7);
+  }
+  /* Carved corner notches — top-left and bottom-right */
+  .panel::before, .panel::after {
+    content: ''; position: absolute;
+    width: 8px; height: 8px;
+    border: 1px solid #4a3a26;
+  }
+  .panel::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+  .panel::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+  .head {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-shadow: 0 0 4px rgba(201, 161, 74, 0.3);
+    border-bottom: 1px solid #3a3024;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .head .crest { color: #6b5a44; font-size: 13px; font-weight: 400; letter-spacing: 0; }
+
+  /* Status row — name on left, single-glyph state on right. No dots. */
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 4px 0;
+    font-size: 12px;
+    color: #8a7a5d;
+    letter-spacing: 0.04em;
+  }
+  .row + .row { border-top: 1px dotted #2d2519; }
+  .row .nm { color: #b0a48b; }
+
+  /* State glyphs — small, dim, channel-tinted text. No glow, no fill. */
+  .st {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .st.ok   { color: #8a9d7a; }     /* faded olive ✓ */
+  .st.err  { color: #a85a5a; }     /* dried-blood ✗ */
+  .st.idle { color: #b08a5a; }     /* aged amber ~ */
+  .st.live { color: var(--gold); }
+
+  /* Telemetry rows — key/value pairs in mono */
+  .tel {
+    display: flex; justify-content: space-between;
+    padding: 4px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #6b5a44;
+    text-transform: uppercase;
+    letter-spacing: 0.10em;
+  }
+  .tel + .tel { border-top: 1px dotted #2d2519; }
+  .tel .v { color: #b0a48b; }
+  .tel .v.gold { color: var(--gold); }
+  .tel .v.warn { color: #a85a5a; }
+</style></head>
+<body>
+<div class="card">
+  <div class="panel">
+    <div class="head"><span>System Uplink</span><span class="crest">𓂀</span></div>
+    <div class="row"><span class="nm">GameMaster</span><span class="st ok">◆ active</span></div>
+    <div class="row"><span class="nm">Director</span><span class="st ok">◆ active</span></div>
+    <div class="row"><span class="nm">Lore Database</span><span class="st ok">◆ active</span></div>
+    <div class="row"><span class="nm">Beast (LLM)</span><span class="st err">✕ offline</span></div>
+  </div>
+  <div class="panel">
+    <div class="head"><span>Status</span><span class="crest">☉</span></div>
+    <div class="tel"><span>Council</span><span class="v gold">Active</span></div>
+    <div class="tel"><span>Writers</span><span class="v">Idle</span></div>
+    <div class="tel"><span>Tasks</span><span class="v">0 Pending</span></div>
+    <div class="tel"><span>Curse</span><span class="v warn">Phase II · Stalking</span></div>
+  </div>
+</div>
+</body></html>

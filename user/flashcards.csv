@@ -1,0 +1,90 @@
+What is the primary purpose of a 'lore bible' or 'story bible' in game development?,To serve as a comprehensive reference guide that ensures narrative consistency throughout the project.
+Why is a worldbuilding bible considered essential for collaborative game design?,It ensures all team members are on the same page and prevents conflicting storylines or interpretations.
+"When building a lore bible from scratch, what is the first step in the conceptualisation process?",Brainstorming the broad 'vibe' or feeling desired for the fictional world.
+"In the context of a lore bible, what specific information is included in the 'Geography and Environment' category?","Mapping of the physical world, including continents, climate patterns, and natural resources."
+Which category of a worldbuilding bible details the chronology of significant figures and events?,History.
+What is the importance of documenting 'Flora and Fauna' in a worldbuilding bible?,"It provides detailed descriptions of plants and animals, especially those unique to the fictional universe."
+"In worldbuilding, what is the 'Rules of the World' section typically used to define?","The mechanics, limits, and costs of magic or technology systems."
+Why should a narrative designer include 'Economics' in a lore bible?,"To establish dominant currencies, major trades, and the flow of wealth and goods."
+What is the suggested method for maintaining consistency when a story evolves during development?,Regularly referring back to and updating the lore bible to reflect changes in backstory or logic.
+How does a well-constructed lore bible help prevent 'info-dumping' in a game's prose?,It allows the writer to see the bigger picture and drip exposition subtly through the narrative.
+"In the 'Cultures and Societies' section of a lore bible, what elements should be detailed besides social hierarchies?","Customs, languages, rituals, and religions of various civilisations."
+What is 'verbing' in the context of narrative design?,The process of identifying all the different actions a player can perform within the gameplay.
+Term: Ludonarrative Dissonance,Definition: A conflict between a game's narrative themes and its gameplay mechanics. Example: A pacifist protagonist performing senseless violence in gameplay.
+How does 'ludonarrative harmony' benefit a player's experience?,It aligns the player's actions (verbs) with the emotional beats of the story to maintain immersion.
+What is the 'ordinary world' in narrative structure?,"The introduction where the protagonist's everyday life, flaws, and fears are established before the conflict begins."
+"In horror narrative design, why must the audience connect with the character before the threat appears?","So the audience genuinely wants the character to live, making the threat of death meaningful."
+Which technique involves starting a campaign design by defining the climax or resolution first?,Backward Encounter Design.
+What is the 'Wow Finish' in the context of backward encounter design?,A compelling and earned resolution that the narrative has logically built towards through clues.
+Term: Narrative Barks,"Definition: Short lines of dialogue delivered by NPCs in response to specific triggers. Example: A guard shouting 'Welcome, stranger!' as the player passes."
+What is the primary systemic function of a narrative bark?,To inform the player that the game has 'noticed' and reacted to their specific actions.
+How can barks be used to enrich a game's lore?,"By using specific language elements, referring to local gods, or reflecting faction-based attitudes."
+What is a 'dialogue hub' in a branching narrative system?,A central point in a conversation that allows the player to ask multiple questions for information before moving forward.
+Why do narrative designers use 'gating' instead of infinite branching paths?,To manage complexity and ensure players complete specific gameplay challenges to progress the core story.
+Term: Environmental Storytelling,Definition: Communicating narrative details through the layout and objects within the game world. Example: Skeletons near a trap indicating previous failures.
+"In Ancient Egyptian belief, what is the 'Duat'?",The underworld or realm of the afterlife through which the soul must journey to be judged.
+How many judges preside over the soul in the Egyptian 'Hall of Truth'?,$\text{42}$.
+What is the 'Negative Confession' in the Egyptian funerary process?,A recitation of $\text{42}$ sins that the deceased claims they have not committed during their life.
+"In the judgement of the dead, what is the heart weighed against?","The feather of Ma'at, representing truth and justice."
+Term: Ammit (The Devourer),Definition: A funerary deity with the head of a crocodile and body of a lion/hippo who consumes unworthy souls.
+What is the 'Field of Reeds' (A'Aru) in Egyptian mythology?,"An idealised, eternal version of the deceased's earthly life reached after successful judgement."
+Why were 'heart scarabs' placed on Egyptian mummies?,To magically prevent the heart from testifying against the deceased during the judgement of the soul.
+What is the 'Opening of the Mouth' ritual intended to achieve for the deceased?,"To restore the senses of the deceased so they can eat, breathe, and speak in the afterlife."
+"According to Spell $30B$ in the Book of the Dead, what does the deceased plead with their heart not to do?",To not stand up as a witness or be hostile in the presence of the Keeper of the Balance.
+What is 'Cosmic Horror' (Lovecraftian horror)?,A subgenre focusing on the horror of the unknowable and humanity's insignificance in an indifferent universe.
+How does Lovecraftian horror typically treat the concept of 'evil' regarding its cosmic entities?,"The entities are usually depicted as indifferent rather than malevolent, highlighting human insignificance."
+Which mechanic is often used in Lovecraftian games to simulate mental strain from encountering the unknown?,Sanity or Stability systems.
+What is the significance of 'forbidden knowledge' in Lovecraftian fiction?,It is knowledge that often leads to madness or corruption when human minds attempt to comprehend it.
+"In branching dialogue, what is the 'illusion of choice'?",Giving players options that appear meaningful but ultimately collapse back into the same narrative outcome.
+What is a 'conditional node' in a visual dialogue editor?,"A node that diverges the narrative path based on specific variables, such as previous player decisions."
+Why is it recommended to 'signpost' critical choices in a dialogue tree?,To prevent player frustration by indicating when a decision will have a permanent impact on the story.
+What is the 'inciting incident' in a game's story structure?,An event that interrupts the protagonist's routine and sets the main narrative in motion.
+How does 'Assassin's Creed Origins' integrate historical Egyptian culture into its quest design?,By embedding writers into regional teams to create meaningful personal stories for NPCs.
+"In 'Scarab of Ra', how is the placement of resources like food and oil justified within the lore?","They are explained as supplies left behind by previous, unsuccessful explorers."
+"What historical role did the deity 'Serapis' play in Alexandria, as depicted in 'Assassin's Creed Origins'?","A syncretic deity promoted by the Romans to unify Egyptian and Greek traditions, often viewed with suspicion by traditionalists."
+"In Egyptian mythology, what is the 'Ba'?",The manifestation of the soul that can travel between the world of the living and the dead.
+Why was mummification essential for the Egyptian soul's journey?,The body needed to be preserved so the Ba could periodically return to it to rest and recover.
+What is the 'Book of the Dead' in ancient Egyptian culture?,A collection of papyrus scrolls containing spells and instructions to help the soul navigate the Duat's obstacles.
+"In game design, what is the 'trunk' of a dialogue tree?",The main path through the conversation or game story from which other branches diverge.
+How can 'item descriptions' serve as a tool for narrative design?,"They can subtly convey lore, character backstory, or world history without using cutscenes."
+Term: Dialogue Variant,Definition: A slightly altered version of a scene that reflects a previous choice without changing the main plot. Example: An NPC being slightly rude if the player insulted them earlier.
+What is 'Emotional/Motivational Parity' in narrative design?,Ensuring the player's gameplay goals match the emotional requirements of the current story beat.
+Why should a narrative designer 'think in chunks' when writing branching dialogue?,"To focus on high-level scene beats (conflict, resolution) before zooming into individual lines of text."
+What is the primary danger of 'dangling branches' in a narrative system?,They lead to continuity errors where the game forgets or misrepresents a player's previous actions.
+How does the 'Sunless Sea' game utilize Lovecraftian elements?,"Through its focus on gothic horror, survival exploration, and an atmosphere of creeping dread."
+"In the TTRPG 'Masks of Nyarlathotep', how is non-linear investigation structured?",As a 'mosaic of leads' where players can follow clues across the globe in any order they choose.
+What is the 'second death' in Egyptian mythology?,The total disappearance into nothingness that occurs if a soul is consumed by Ammit.
+How does 'verbing' help a designer identify gameplay limitations?,"It highlights what actions are impossible (e.g., no free exploration), dictating how the story must transition between scenes."
+"In the context of building a lore bible, what are 'Creation Myths'?",The foundational stories of a culture regarding how their world and gods came into existence.
+Why is it important for a lore bible to include 'Burial Practices' for a world like 1920s Egypt?,"To maintain internal logic for the settings, rituals, and supernatural elements the player encounters."
+Term: Quest Vignette,"Definition: A short, self-contained narrative moment or side encounter that adds texture to the game world."
+How can a 'narrative designer' differ from a 'game writer' regarding gameplay implementation?,"The designer focuses on the systems and mechanics that deliver the story, while the writer focuses on dialogue and plot."
+What is the benefit of using 'node-based visual editors' for dialogue trees?,They allow designers to visualise complex flows and catch logic errors automatically without writing code.
+"In the Egyptian afterlife, what is the role of the god 'Anubis'?",He guides the soul to the Hall of Truth and often performs the weighing of the heart.
+What does the presence of 'Serapis' cults in Alexandria represent for narrative designers using historical settings?,A way to ground political tension and cultural conflict in historical accuracy.
+Why are 'barks' often referred to as 'systemic dialogue'?,They are automatically triggered by the game's systems in response to environmental or player-based stimuli.
+How do 'probability nodes' add value to a branching dialogue system?,They introduce unexpectedness or 'roguelite' elements where outcomes are determined by chance variables.
+What is the 'climactic resolution' in backward campaign design?,"The final outcome (who, where, what) that the designer determines before planting clues in earlier chapters."
+"In Lovecraftian horror, what does the theme of 'inevitability' imply for the protagonist?","That despite their efforts, some cosmic forces are beyond human control or defeat."
+What is 'narrative potential' (as mentioned by Sarah Beaulieu)?,"Story elements that are evoked rather than told, allowing the player to fill in gaps with their imagination."
+Why is 'atmosphere' prioritised over 'gore' in cosmic horror?,To build a psychological sense of dread and unease rather than relying on simple shock value.
+"In Egyptian belief, what is the 'Hall of Ma'at'?",The location where the heart of the deceased is weighed against the feather of truth.
+How can 'barks' function as a 'Proust's madeleine' for players?,"By becoming iconic, memorable phrases that instantly trigger the player's emotional association with the game's world."
+What is 'inductive' worldbuilding?,The process of building a fictional world around an existing story.
+What is 'deductive' worldbuilding?,"The process of building a story within a pre-established, fully fleshed-out world."
+How does 'historical fantasy' differ from 'alternate history'?,"Historical fantasy adds magic to a real period, while alternate history changes the actual outcomes of past events."
+Why should a lore bible for a 1920s Egyptian setting include 'Colonial Politics'?,"To ground the supernatural horror in the real-world tensions of the era, such as British-Egyptian relations."
+Term: Narrative Wrapper,Definition: The story-based context applied to a gameplay mechanic. Example: 'Inflicting poison' instead of 'Damage-over-time effect'.
+"In 'Masks of Nyarlathotep', what is the role of 'clue handouts'?","To immerse players in the investigation by providing physical maps, letters, and references."
+Why is 'testing fast and iterating' crucial for narrative design?,To verify that complex branching logic works correctly before committing to thousands of lines of dialogue.
+What is the 'Negative Confession' of Matt in some translations of Egyptian texts?,A clearly defined construct of $\text{42}$ moral standards used to prove a soul's worthiness.
+How can 'audio design' contribute to a lore bible's effectiveness?,"By setting the tone, heightening tension, or providing atmospheric 'hints' about the world's history."
+What is the danger of 'falling in love with your story' in game development?,It can lead to inflexible narratives that refuse to adapt when gameplay requirements change.
+"In the judgement of the soul, what does a 'balanced scale' signify?","That the deceased lived a life of truth, harmony, and balance, making them worthy of paradise."
+What is the 'Trunk' of a dialogue tree?,The core linear path of a conversation that represents the most common or necessary progression.
+How does the 'Corpus Hermeticum' relate to 15th-century views of ancient Egypt?,It was viewed as a source of ancient wisdom and philosophy that prefigured Christian truths.
+Why is 'minimalism' a common design tip for Lovecraftian horror?,Leaving things unexplained heightens the player's fear of the unknown.
+"In narrative systems, what is a 'probability check' used for?",Determining if a specific narrative event occurs based on character stats or random chance.
+Why is it important to research 'tame crocodiles' for an Egyptian-themed game?,To include historically accurate details like the cult of Sobek at Krokodilopolis to increase immersion.
+What is the benefit of making 'Lore and Codex' entries optional in games?,It allows fans to delve deeper into the world without forcing unwilling players to endure 'forced lore' lectures.
+"In narrative design, what is a 'stimulus/response' system for barks?",A design where a specific game event (stimulus) triggers a character's bark (response) to bring the world to life.

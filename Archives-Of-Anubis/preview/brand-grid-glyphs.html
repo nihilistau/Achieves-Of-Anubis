@@ -1,0 +1,112 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; font-family: var(--font-mono); }
+  .card {
+    padding: 22px 26px;
+    background: var(--tomb-radial);
+    box-shadow: var(--inset-tomb);
+    position: relative;
+  }
+  .card::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(255,150,50,0.06) 0%, rgba(0,0,0,0) 70%);
+  }
+
+  .grid {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(8, 52px);
+    gap: 4px;
+    justify-content: center;
+    padding: 8px;
+    background: var(--bg);
+    border: 1px solid var(--sepia);
+    box-shadow: var(--inset-deep);
+  }
+  .cell {
+    width: 52px; height: 52px;
+    background: #0a0805;
+    border: 1px solid #1d1610;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.6);
+    color: var(--copper);
+  }
+  .cell.wall {
+    background: linear-gradient(180deg, #1f1812 0%, #14100a 100%);
+    border: 1px solid #2d2519;
+  }
+  .cell svg { width: 28px; height: 28px; }
+
+  .p { color: var(--scarab); filter: drop-shadow(0 0 8px rgba(255,214,51,0.5)); }
+  .e { color: var(--ember); filter: drop-shadow(0 0 6px rgba(168,90,90,0.5)); }
+  .n { color: var(--gold);  filter: drop-shadow(0 0 5px rgba(201,161,74,0.4)); }
+  .x { color: var(--accent-deep); opacity: 0.85; }
+
+  .legend {
+    display: flex; gap: 22px;
+    margin: 14px 0 0;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--stone-1);
+    font-weight: 700;
+    position: relative; z-index: 1;
+  }
+  .legend .item { display: flex; align-items: center; gap: 6px; }
+  .legend svg { width: 18px; height: 18px; }
+  .legend .p { color: var(--scarab); }
+  .legend .e { color: var(--ember); }
+  .legend .n { color: var(--gold); }
+  .legend .x { color: var(--accent-deep); }
+</style></head>
+<body>
+<div class="card">
+  <div class="grid" id="g"></div>
+  <div class="legend" id="legend"></div>
+</div>
+<script>
+const layout = [
+  ['wall','wall','','p','','e','wall','wall'],
+  ['wall','','n','','e','','x','wall'],
+];
+const iconMap = {
+  p: 'scarab',
+  e: 'mummy',
+  n: 'lorekeeper',
+  x: 'djed',
+};
+async function ic(n) {
+  return await fetch('../assets/icons/' + n + '.svg').then(r => r.text());
+}
+(async () => {
+  const cache = {};
+  for (const k of Object.values(iconMap)) cache[k] = await ic(k);
+  const root = document.getElementById('g');
+  root.innerHTML = layout.flat().map(t => {
+    if (t === 'wall') return '<div class="cell wall"></div>';
+    if (t === '') return '<div class="cell"></div>';
+    return `<div class="cell"><span class="${t}">${cache[iconMap[t]]}</span></div>`;
+  }).join('');
+
+  const legend = document.getElementById('legend');
+  const legendItems = [
+    ['p','scarab','Player'],
+    ['e','mummy','Custodian'],
+    ['n','lorekeeper','NPC'],
+    ['x','djed','Exit'],
+  ];
+  legend.innerHTML = legendItems.map(([cls, ico, label]) =>
+    `<div class="item ${cls}">${cache[ico] || ''}<span>${label}</span></div>`
+  ).join('');
+  for (const [cls, ico] of legendItems) {
+    if (!cache[ico]) cache[ico] = await ic(ico);
+  }
+  legend.innerHTML = legendItems.map(([cls, ico, label]) =>
+    `<div class="item ${cls}">${cache[ico]}<span>${label}</span></div>`
+  ).join('');
+})();
+</script>
+</body></html>

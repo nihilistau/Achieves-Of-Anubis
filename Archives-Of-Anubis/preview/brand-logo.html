@@ -1,0 +1,112 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; background: #000; color: var(--parchment); }
+  .card {
+    padding: 28px 30px;
+    background: var(--tomb-radial);
+    box-shadow: var(--inset-tomb);
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 26px; align-items: center;
+    position: relative;
+  }
+  .card::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(255,150,50,0.07) 0%, rgba(0,0,0,0) 70%);
+  }
+
+  .lockup { display: flex; align-items: center; gap: 18px; position: relative; z-index: 1; }
+  .glyph {
+    font-family: serif;
+    font-size: 64px;
+    color: var(--scarab);
+    text-shadow: 0 0 20px rgba(255,214,51,0.55);
+    line-height: 1;
+  }
+  .wm {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    line-height: 1;
+  }
+  .wm .l1 {
+    font-size: 22px;
+    color: var(--parchment);
+    text-shadow: 0 0 6px rgba(232,220,192,0.25);
+    display: block;
+  }
+  .wm .l2 {
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 0.32em;
+    display: block;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .variants {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 14px 16px;
+    border-left: 1px solid var(--sepia);
+  }
+  .v-row { display: flex; align-items: center; gap: 14px; }
+  .v-glyph {
+    font-family: serif; font-size: 28px;
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .v-glyph.system  { color: var(--scarab); text-shadow: 0 0 8px rgba(255,214,51,0.4); }
+  .v-glyph.reverse { color: #0c0a07; background: var(--scarab); border-radius: 2px; }
+  .v-glyph.mono    { color: var(--parchment); }
+  .v-glyph.outline {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--gold);
+  }
+  .v-label {
+    font-family: var(--font-display);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--copper);
+    font-weight: 700;
+  }
+  .v-label small {
+    display: block;
+    font-size: 8.5px;
+    color: var(--stone-1);
+    letter-spacing: 0.20em;
+    margin-top: 3px;
+    font-weight: 400;
+  }
+</style></head>
+<body>
+<div class="card">
+  <div class="lockup">
+    <div class="glyph">𓂀</div>
+    <div class="wm">
+      <span class="l1">Archives of Anubis</span>
+      <span class="l2">Every utterance weighed against the lore</span>
+    </div>
+  </div>
+  <div class="variants">
+    <div class="v-row">
+      <div class="v-glyph system">𓂀</div>
+      <div class="v-label">Mark · Scarab<small>--scarab on slab</small></div>
+    </div>
+    <div class="v-row">
+      <div class="v-glyph reverse">𓂀</div>
+      <div class="v-label">Mark · Reverse<small>slab on --scarab</small></div>
+    </div>
+    <div class="v-row">
+      <div class="v-glyph mono">𓂀</div>
+      <div class="v-label">Mark · Parchment<small>for narrative surfaces</small></div>
+    </div>
+    <div class="v-row">
+      <div class="v-glyph outline">𓂀</div>
+      <div class="v-label">Mark · Outline<small>--gold stroke only</small></div>
+    </div>
+  </div>
+</div>
+</body></html>

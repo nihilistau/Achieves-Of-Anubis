@@ -1,0 +1,117 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; background: #000; color: #c8bfac; font-family: var(--font-mono); }
+  .card {
+    padding: 22px 26px;
+    background: radial-gradient(circle at center, #111 0%, #000 100%);
+    box-shadow: inset 0 0 60px rgba(0,0,0,1);
+    display: flex; align-items: center; gap: 32px;
+    position: relative;
+  }
+  .card::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(255, 150, 50, 0.08) 0%, rgba(0, 0, 0, 0) 70%);
+  }
+
+  .dpad {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 60px);
+    grid-template-rows: repeat(3, 60px);
+    gap: 8px;
+    padding: 12px;
+    background: #0c0a07;
+    border: 1px solid #2d2519;
+    border-radius: 8px;
+    box-shadow: inset 0 0 16px rgba(0,0,0,0.9);
+  }
+
+  .btn {
+    /* Stone-tablet keycap — warm bevel, sepia border, faded-gold rune */
+    background: linear-gradient(180deg, #2a2218 0%, #1a1510 100%);
+    border: 1px solid #4a3a26;
+    border-radius: 6px;
+    color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    font-family: var(--font-mono);
+    /* Hard plate drop + inner highlight bevel */
+    box-shadow:
+      0 3px 0 #000,
+      inset 0 1px 0 rgba(255, 214, 51, 0.08),
+      inset 0 0 8px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 0 6px rgba(201, 161, 74, 0.35);
+    position: relative;
+  }
+
+  /* Center "look" key — the lit lantern. */
+  .btn.center {
+    background: linear-gradient(180deg, #3a2d1a 0%, #20180e 100%);
+    border-color: var(--gold);
+    color: var(--accent);
+    text-shadow: 0 0 12px rgba(255, 214, 51, 0.6);
+    box-shadow:
+      0 3px 0 #000,
+      inset 0 1px 0 rgba(255, 214, 51, 0.15),
+      inset 0 0 14px rgba(255, 150, 50, 0.18);
+  }
+
+  /* Pressed — sinks into the slab, gold takes over the face */
+  .btn.pressed {
+    transform: translateY(2px);
+    background: linear-gradient(180deg, #4a3819 0%, #2e2210 100%);
+    color: #f1e2b8;
+    border-color: #c9a14a;
+    box-shadow:
+      0 1px 0 #000,
+      inset 0 0 12px rgba(0, 0, 0, 0.7),
+      0 0 8px rgba(255, 214, 51, 0.18);
+    text-shadow: 0 0 8px rgba(241, 226, 184, 0.6);
+  }
+
+  .empty { visibility: hidden; }
+
+  .note {
+    position: relative; z-index: 1;
+    font-family: var(--font-display);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #8a7a5d;
+    max-width: 200px;
+    line-height: 1.7;
+  }
+  .note b { color: var(--gold); font-weight: 700; }
+  .note .body {
+    display: block;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: #6b5a44;
+    line-height: 1.5;
+  }
+</style></head>
+<body>
+<div class="card">
+  <div class="dpad">
+    <div class="btn empty"></div>
+    <div class="btn">▲</div>
+    <div class="btn empty"></div>
+    <div class="btn">◀</div>
+    <div class="btn center">𓁹</div>
+    <div class="btn">▶</div>
+    <div class="btn empty"></div>
+    <div class="btn pressed">▼</div>
+    <div class="btn empty"></div>
+  </div>
+  <div class="note">
+    <b>Stone D-Pad</b>
+    <span class="body">
+      Cast-metal keycaps · hard 3px plate drop · pressed key sinks into the slab and ignites scarab-gold. Center key is the lantern (𓁹 look).
+    </span>
+  </div>
+</div>
+</body></html>

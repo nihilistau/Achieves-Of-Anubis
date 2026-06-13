@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html, body { margin: 0; padding: 0; background: #000; font-family: var(--font-mono); }
+  .card {
+    padding: 24px 26px;
+    background: radial-gradient(circle at center, #111 0%, #000 100%);
+    box-shadow: inset 0 0 60px rgba(0,0,0,1);
+    display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+    position: relative;
+  }
+  .card::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(255, 150, 50, 0.05) 0%, rgba(0, 0, 0, 0) 70%);
+  }
+
+  /* Old-school RPG status line — terminal brackets, no rounding, no dots, no flash. */
+  .tag {
+    position: relative; z-index: 1;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    padding: 4px 8px;
+    background: #0c0a07;
+    border: 1px solid #2d2519;
+    border-radius: 0;
+    color: #8a7a5d;
+  }
+  .tag .b { color: #6b5a44; margin: 0 2px; }   /* the literal [ ] glyphs sit slightly darker */
+
+  /* Channel tints — applied only to the value, not the chrome */
+  .v-ok    { color: #8a9d7a; }   /* faded olive */
+  .v-err   { color: #a85a5a; }   /* dried-blood */
+  .v-idle  { color: var(--gold); }
+  .v-curse { color: #8a5a8a; }   /* dim violet */
+  .v-phase { color: #b08a5a; }   /* aged amber */
+  .v-score { color: #a89668; }   /* tarnished gold */
+
+  /* "Sealed" tablet variant — heavier frame, double rule, for state milestones */
+  .tablet {
+    position: relative; z-index: 1;
+    font-family: var(--font-display);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    background: linear-gradient(180deg, #1a1510 0%, #0c0a07 100%);
+    border: 1px solid #4a3a26;
+    box-shadow:
+      inset 0 0 0 1px #2d2519,
+      inset 0 0 8px rgba(0,0,0,0.6);
+    color: #b08a5a;
+    font-weight: 700;
+  }
+  .tablet .div { color: #4a3a26; margin: 0 6px; }
+  .tablet.warn { color: #a85a5a; border-color: #5a2d24; box-shadow: inset 0 0 0 1px #3a1d18, inset 0 0 8px rgba(0,0,0,0.6); }
+  .tablet.curse { color: #8a5a8a; border-color: #3d1d3d; box-shadow: inset 0 0 0 1px #2d152d, inset 0 0 8px rgba(0,0,0,0.6); }
+</style></head>
+<body>
+<div class="card">
+  <span class="tag"><span class="b">[</span> ONLINE <span class="b">]</span></span>
+  <span class="tag"><span class="b">[</span> BEAST <span class="v-err">OFFLINE</span> <span class="b">]</span></span>
+  <span class="tag"><span class="b">[</span> WRITERS <span class="v-idle">IDLE</span> <span class="b">]</span></span>
+  <span class="tag"><span class="b">[</span> SCORE <span class="v-score">8.4 / 10</span> <span class="b">]</span></span>
+
+  <span class="tablet warn">PHASE II <span class="div">·</span> STALKING</span>
+  <span class="tablet curse">CURSE <span class="div">·</span> CONVERGENCE</span>
+</div>
+</body></html>
