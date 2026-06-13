@@ -1,0 +1,73 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-8.3.2, pluggy-1.6.0
+rootdir: C:\Projects\RaConstruct
+configfile: pytest.ini
+plugins: asyncio-1.3.0, anyio-4.11.0, hydra-core-1.3.2, typeguard-4.4.4
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 3 items
+
+tests\test_poison.py F.F                                                 [100%]
+
+================================== FAILURES ===================================
+___________________________ test_poison_damage_tick ___________________________
+
+    def test_poison_damage_tick():
+        game = ScarabOfRaGame()
+        player = game.state.party[0]
+    
+        # Manually poison the player
+        player.status_effects.append("poisoned")
+        initial_hp = player.hp
+    
+        # Trigger a survival update
+        # Note: _update_survival_stats is internal but we want to test the effect
+        # Triggering via a move is easiest
+        game.move("north")
+    
+        # Player should have taken 1 poison damage
+>       assert player.hp == initial_hp - 1
+E       AssertionError: assert 120 == (120 - 1)
+E        +  where 120 = Character(name='Ra-Khet', char_class='Fighter', portrait='fighter.png', age=25, sex='Unknown', alignment='Neutral', ap...e=14, range_stat=10, magic=10, status_effects=['poisoned'], inventory=[], equipment={'main_hand': None, 'armor': None}).hp
+
+tests\test_poison.py:19: AssertionError
+__________________________ test_enemy_poison_chance ___________________________
+
+    def test_enemy_poison_chance():
+        game = ScarabOfRaGame()
+        player = game.state.party[0]
+    
+        # Create a mummy right next to the player
+        mummy = Enemy(name="The Mummy", pos=(1, 0), damage=0) # 0 damage so it doesn't kill us
+        game.state.enemies = [mummy]
+        game.state.player_pos = (0, 0)
+    
+        # We might need to run multiple turns to hit the 25% chance
+        poisoned = False
+        for _ in range(50):
+            game._process_enemies()
+            if "poisoned" in player.status_effects:
+                poisoned = True
+                break
+    
+>       assert poisoned == True
+E       assert False == True
+
+tests\test_poison.py:53: AssertionError
+============================== warnings summary ===============================
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:477
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:477: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\nodeids: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:429
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:429: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\lastfailed: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\stepwise.py:51
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\stepwise.py:51: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\stepwise: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    session.config.cache.set(STEPWISE_CACHE_DIR, [])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_poison.py::test_poison_damage_tick - AssertionError: assert...
+FAILED tests/test_poison.py::test_enemy_poison_chance - assert False == True
+=================== 2 failed, 1 passed, 3 warnings in 6.99s ===================

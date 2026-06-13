@@ -1,0 +1,57 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.3.2, pluggy-1.6.0
+rootdir: C:\Projects\RaConstruct
+configfile: pytest.ini
+plugins: asyncio-1.3.0, anyio-4.10.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 2 items
+
+tests\test_map_gen.py FF                                                 [100%]
+
+================================== FAILURES ===================================
+_________________________ test_map_generation_level_1 _________________________
+
+    def test_map_generation_level_1():
+        generator = WorldGenerator((10, 10))
+        walls, exits, items, enemies, npcs = generator.generate_level(1)
+    
+        # Outer walls + internal walls
+>       assert len(walls) > 40
+E       assert 40 > 40
+E        +  where 40 = len({(-1, 0), (-1, 1), (-1, 2), (-1, 3), (-1, 4), (-1, 5), ...})
+
+tests\test_map_gen.py:9: AssertionError
+_________________________ test_map_generation_level_5 _________________________
+
+    def test_map_generation_level_5():
+        generator = WorldGenerator((10, 10))
+        walls, exits, items, enemies, npcs = generator.generate_level(5)
+    
+        # Check for Golden Scarab win item
+        has_scarab = any(i.name == "Golden Scarab" for i in items.values())
+        assert has_scarab == True
+    
+        # Much more dense walls
+>       assert len(walls) > 50
+E       assert 40 > 50
+E        +  where 40 = len({(-1, 0), (-1, 1), (-1, 2), (-1, 3), (-1, 4), (-1, 5), ...})
+
+tests\test_map_gen.py:26: AssertionError
+============================== warnings summary ===============================
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:477
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:477: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\nodeids: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:429
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:429: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\lastfailed: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\stepwise.py:51
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\stepwise.py:51: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\stepwise: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    session.config.cache.set(STEPWISE_CACHE_DIR, [])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_map_gen.py::test_map_generation_level_1 - assert 40 > 40
+FAILED tests/test_map_gen.py::test_map_generation_level_5 - assert 40 > 50
+======================== 2 failed, 3 warnings in 0.22s ========================

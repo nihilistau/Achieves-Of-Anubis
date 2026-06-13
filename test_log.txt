@@ -1,0 +1,55 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-8.3.2, pluggy-1.6.0 -- C:\Program Files\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Projects\RaConstruct
+configfile: pytest.ini
+plugins: asyncio-1.3.0, anyio-4.11.0, hydra-core-1.3.2, typeguard-4.4.4
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 3 items
+
+tests/test_api.py::test_health_check FAILED                              [ 33%]
+tests/test_api.py::test_get_state PASSED                                 [ 66%]
+tests/test_api.py::test_admin_logs FAILED                                [100%]
+
+================================== FAILURES ===================================
+______________________________ test_health_check ______________________________
+
+    def test_health_check():
+        """Verify FastAPI is running and responsive."""
+        response = client.get("/api/health")
+        assert response.status_code == 200
+>       assert response.json()["status"] == "ok"
+E       AssertionError: assert 'OK' == 'ok'
+E         
+E         - ok
+E         + OK
+
+tests\test_api.py:17: AssertionError
+_______________________________ test_admin_logs _______________________________
+
+    def test_admin_logs():
+        """Verify the admin log retrieval works."""
+        response = client.get("/api/admin/logs")
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests\test_api.py:31: AssertionError
+============================== warnings summary ===============================
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:477
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:477: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\nodeids: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:429
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:429: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\lastfailed: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\stepwise.py:51
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\stepwise.py:51: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\stepwise: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    session.config.cache.set(STEPWISE_CACHE_DIR, [])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_api.py::test_health_check - AssertionError: assert 'OK' == ...
+FAILED tests/test_api.py::test_admin_logs - assert 404 == 200
+================== 2 failed, 1 passed, 3 warnings in 20.18s ===================

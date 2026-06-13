@@ -1,0 +1,52 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-8.3.2, pluggy-1.6.0
+rootdir: C:\Projects\RaConstruct
+configfile: pytest.ini
+plugins: asyncio-1.3.0, anyio-4.11.0, hydra-core-1.3.2, typeguard-4.4.4
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 1 item
+
+tests\test_voice.py F                                                    [100%]
+
+================================== FAILURES ===================================
+____________________________ test_piper_synthesis _____________________________
+
+    @pytest.mark.asyncio
+    async def test_piper_synthesis():
+        # Note: This test requires the Piper models at C:\Projects\Small Models\Piper
+        # and the piper-tts wheel to be installed.
+        voice_agent = VoiceAgent(name="Voice", models_dir="C:/Projects/Small Models/Piper")
+    
+        # Text to speak
+        text = "The shadows grow long in the chamber of Ra."
+        msg = Msg(name="Director", content=text, role="user", metadata={"speaker": "director"})
+    
+        # Trigger synthesis
+        response = await voice_agent.reply(msg)
+    
+        # Verify results
+>       assert "Generated audio" in response.content
+E       AssertionError: assert 'Generated audio' in 'Voice Error: # channels not specified'
+E        +  where 'Voice Error: # channels not specified' = Msg(id='7cRh8s7KLdGqz9yMEw8emu', name='Voice', content='Voice Error: # channels not specified', role='assistant', metadata={}, timestamp='2026-03-01 17:59:41.672', invocation_id='None').content
+
+tests\test_voice.py:20: AssertionError
+---------------------------- Captured stdout call -----------------------------
+[VoiceAgent] Synthesizing for director using en_US-amy-medium.onnx...
+[VoiceAgent] Error: # channels not specified
+============================== warnings summary ===============================
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:477
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:477: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\nodeids: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:429
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\cacheprovider.py:429: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\lastfailed: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+..\..\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\stepwise.py:51
+  C:\Users\Nihil\AppData\Roaming\Python\Python313\site-packages\_pytest\stepwise.py:51: PytestCacheWarning: could not create cache path C:\Projects\RaConstruct\.pytest_cache\v\cache\stepwise: [WinError 5] Access is denied: 'C:\\Projects\\RaConstruct\\.pytest_cache\\v\\cache'
+    session.config.cache.set(STEPWISE_CACHE_DIR, [])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_voice.py::test_piper_synthesis - AssertionError: assert 'Ge...
+======================== 1 failed, 3 warnings in 8.49s ========================
